@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sandevistan:item/espada_aco",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -5653296
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:charge_type",
+      "cases": [
+        {
+          "when": "arrow",
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_aco_arrow",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -5653296
+              }
+            ]
+          }
+        },
+        {
+          "when": "rocket",
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_aco_firework",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -5653296
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "sandevistan:item/besta_aco",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -5653296
+          }
+        ]
+      }
+    },
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:crossbow/pull",
+      "entries": [
+        {
+          "threshold": 0.58,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_aco_pulling_1",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -5653296
+              }
+            ]
+          }
+        },
+        {
+          "threshold": 1.0,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_aco_pulling_2",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -5653296
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "sandevistan:item/besta_aco_pulling_0",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -5653296
+          }
+        ]
+      }
+    }
+  }
+}

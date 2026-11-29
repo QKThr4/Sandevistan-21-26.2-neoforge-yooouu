@@ -1,0 +1,90 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:using_item",
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:charge_type",
+      "cases": [
+        {
+          "when": "arrow",
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_ciber_arrow",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -11117714
+              }
+            ]
+          }
+        },
+        {
+          "when": "rocket",
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_ciber_firework",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -11117714
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "sandevistan:item/besta_ciber",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -11117714
+          }
+        ]
+      }
+    },
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:crossbow/pull",
+      "entries": [
+        {
+          "threshold": 0.58,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_ciber_pulling_1",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -11117714
+              }
+            ]
+          }
+        },
+        {
+          "threshold": 1.0,
+          "model": {
+            "type": "minecraft:model",
+            "model": "sandevistan:item/besta_ciber_pulling_2",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -11117714
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "sandevistan:item/besta_ciber_pulling_0",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -11117714
+          }
+        ]
+      }
+    }
+  }
+}
