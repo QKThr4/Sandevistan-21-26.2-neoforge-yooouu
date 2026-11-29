@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "sandevistan:item/jetpack_4",
+    "model": {
+      "type": "sandevistan:mesh",
+      "mesh": "jetpack"
+    }
+  }
+}

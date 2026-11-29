@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "sandevistan:item/lamina_mantis_4",
+    "model": {
+      "type": "sandevistan:mesh",
+      "mesh": "mantis_r"
+    }
+  }
+}
