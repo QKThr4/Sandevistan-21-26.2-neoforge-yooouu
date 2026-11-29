@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sandevistan:item/robo_drone_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 8949920
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 4259760
+      }
+    ]
+  }
+}

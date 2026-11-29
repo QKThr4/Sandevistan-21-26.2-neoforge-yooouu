@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sandevistan:item/robo_creeper_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 4872786
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 3203296
+      }
+    ]
+  }
+}

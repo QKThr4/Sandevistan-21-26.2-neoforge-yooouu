@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sandevistan:item/robo_cao_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 6975608
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16756768
+      }
+    ]
+  }
+}
