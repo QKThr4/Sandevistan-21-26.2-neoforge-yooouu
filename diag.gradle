@@ -1,0 +1,74 @@
+// DIAGNOSTICO TEMPORARIO: imprime no log onde ficam as classes/metodos do 26.2. Pode apagar depois.
+tasks.named('compileJava') {
+    doFirst {
+      try {
+        def names = ['Zombie','Villager','VillagerProfession','ThrowableItemProjectile','PlayerModel','PlayerSkin','Skeleton','Creeper','AbstractSkeleton','SkeletonModel','HumanoidModel','ZombieRenderer','CreeperRenderer','HumanoidMobRenderer','MobRenderer','ThrownTridentRenderer','TridentRenderer','ThrownTrident','AbstractArrow','TieredItem','LightningBolt','AvatarRenderer','AvatarRenderState','HumanoidRenderState','SkeletonRenderState','ZombieRenderState','CreeperRenderState','LivingEntityRenderState','BreakEvent','ShapeRenderer','CompareOp','DepthTestFunction','RenderPipelines','RenderTypes','RenderType','RenderSetup','SpecialModelRenderer','ModelLayers','PlayerModelType','Camera','ClientPacketDistributor','PacketDistributor','EventBusSubscriber','Monster','SubmitNodeCollector','RenderLayer','RenderLayerParent','LevelRenderState','InventoryScreen','LayerDefinition','DamageSource','LivingDamageEvent','LivingIncomingDamageEvent','EquipmentSlot','EntitySpawnReason','ItemCooldowns','LightCoordsUtil','OverlayTexture','Items','EntityType','EntityTypeTags','Level','Entity','ServerPlayer','Player','Minecraft','Options','Gui','EditBox','Screen','AbstractContainerScreen','GuiGraphicsExtractor','ClientInput','Input','Mob','AnvilUpdateEvent','AnvilScreen','ProjectileUtil','Projectile','SpawnPlacements','RegisterSpawnPlacementsEvent','EntityAttributeCreationEvent','RegisterRenderers','EntityRenderersEvent','RenderArmEvent','RenderPlayerEvent','SubmitCustomGeometryEvent','VillagerType','VillagerData','PoiType','Item','DeferredRegister','KeyMapping','KeyEvent','MouseButtonEvent','ItemStack','EntityRenderer','Item$Properties','EntityType$Builder','LivingDamageEvent$Pre','LivingDamageEvent$Post','EntityRenderersEvent$RegisterRenderers','EntityRenderersEvent$AddLayers','RenderPlayerEvent$Post','AbstractContainerMenu','Inventory','ClientLevel','LocalPlayer','AbstractClientPlayer','GameRenderer','Blaze3d','RenderSystem','Window','VertexConsumer','PoseStack','Quaternionf','PoseStack$Pose','ThrownTridentRenderer']
+        def want = names as Set
+        def found = [:].withDefault { [] }
+        sourceSets.main.compileClasspath.files.each { f ->
+            if (!f.name.endsWith('.jar')) return
+            new java.util.zip.ZipFile(f).withCloseable { z ->
+                z.entries().each { e ->
+                    def n = e.name
+                    if (!n.endsWith('.class') || !n.startsWith('net/minecraft') && !n.startsWith('com/mojang') && !n.startsWith('net/neoforged')) return
+                    def simple = n.substring(n.lastIndexOf('/') + 1, n.length() - 6)
+                    if (want.contains(simple)) found[simple] << n.substring(0, n.length() - 6).replace('/', '.')
+                }
+            }
+        }
+        println '=====DIAG CLASSES====='
+        names.each { println "DIAG ${it} => ${found[it].join(' , ')}" }
+        // membros
+        def specs = [
+            ['Minecraft', 'screen|Screen|options|gui|getMainCamera|gameRenderer|getEntityRenderDispatcher|getEntityModels|getDeltaTracker|font'],
+            ['Options', 'hideGui|keyJump|keyShift|keyUse'],
+            ['Gui', 'Screen|hide|Overlay'],
+            ['Player', 'Message|Overlay|getInventory'],
+            ['Level', 'isDay|isBright|isDarkOutside|getRandom|playSound|explode|isClientSide'],
+            ['ClientInput', 'moveVector|keyPresses'],
+            ['AbstractArrow', 'Damage'],
+            ['EditBox', 'keyPressed'],
+            ['AbstractContainerScreen', 'AbstractContainerScreen\\(|imageWidth'],
+            ['SubmitNodeCollector', 'submitModel|submitCustomGeometry|submitModelPart'],
+            ['SpecialModelRenderer', 'submit|getExtents|extractArgument|Unbaked|BakingContext'],
+            ['EntityRenderer', 'getCameraOrPos|createRenderState|extractRenderState|submit'],
+            ['GuiGraphicsExtractor', 'wordWrap|WordWrap|entity|Entity|blit\\(|text\\(|textWithWordWrap'],
+            ['InventoryScreen', 'Entity|entity'],
+            ['ItemStack', 'CraftingRemainder|getCraftingRemainingItem'],
+            ['Item', 'getCraftingRemainder|getDescription|getName\\('],
+            ['ItemCooldowns', 'addCooldown'],
+            ['Item$Properties', 'craftRemainder|spawnEgg|repairable|enchantable|durability'],
+            ['EntityType', 'LIGHTNING|TRIDENT|WARDEN|WITHER|ELDER|\\bis\\('],
+            ['EntityType$Builder', 'of\\('],
+            ['SpawnPlacements', 'register|checkSpawn'],
+            ['RegisterSpawnPlacementsEvent', 'register'],
+            ['LivingIncomingDamageEvent', 'Damage'],
+            ['LivingDamageEvent$Pre', 'Damage'],
+            ['LivingDamageEvent$Post', 'Damage'],
+            ['AnvilUpdateEvent', 'Cost'],
+            ['EntityRenderersEvent$RegisterRenderers', 'registerEntityRenderer'],
+            ['EntityRenderersEvent$AddLayers', 'get|Skin|Renderer'],
+            ['RenderArmEvent', 'get'],
+            ['RenderPlayerEvent', 'get'],
+            ['RenderPlayerEvent$Post', 'get'],
+            ['ProjectileUtil', 'getEntityHitResult'],
+            ['PlayerSkin', 'model|texture|body'],
+            ['PlayerModelType', 'SLIM|WIDE'],
+            ['KeyMapping', 'matches|KeyMapping\\(|Category'],
+        ]
+        def cp = sourceSets.main.compileClasspath.asPath
+        specs.each { s ->
+            def rx = ~s[1]
+            found[s[0]].each { cls ->
+                println "DIAG-MEMBERS ${cls}"
+                try {
+                    def p = new ProcessBuilder('javap', '-public', '-cp', cp, cls).redirectErrorStream(true).start()
+                    p.inputStream.eachLine { l -> if (l.startsWith('Error') || rx.matcher(l).find()) println "DIAG   ${l.trim()}" }
+                    p.waitFor()
+                } catch (Throwable t) { println "DIAG   (erro: ${t})" }
+            }
+        }
+        println '=====DIAG END====='
+      } catch (Throwable t) { println "DIAG FAIL ${t}" }
+    }
+}

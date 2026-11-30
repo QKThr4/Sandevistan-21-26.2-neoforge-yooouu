@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Primeira vez que o jogador abre a aba J: pergunta se quer ver o livro guia. */
 public class GuidePromptScreen extends Screen {
@@ -27,7 +27,7 @@ public class GuidePromptScreen extends Screen {
 
     private void answer(boolean yes) {
         ClientData.DATA.guideSeen = true;
-        PacketDistributor.sendToServer(new ActionPayload(90));
+        ClientPacketDistributor.sendToServer(new ActionPayload(90));
         if (yes) SandevistanScreen.openGuide();
         Minecraft.getInstance().setScreen(parent);
     }

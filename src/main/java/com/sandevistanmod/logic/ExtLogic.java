@@ -198,13 +198,13 @@ public final class ExtLogic {
         int n = (tr != 0 ? 1 : 0) + (tl != 0 ? 1 : 0);
         if (n == 0) return;
         if (d.cannonCd > 0f) {
-            if (!auto) p.displayClientMessage(Tx.t(ChatFormatting.RED, "cannon.cd", Math.round(d.cannonCd)), true);
+            if (!auto) p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "cannon.cd", Math.round(d.cannonCd)));
             return;
         }
         boolean creative = p.getAbilities().instabuild;
         int tnt = creative ? n : countTnt(p);
         if (tnt <= 0) {
-            if (!auto) p.displayClientMessage(Tx.t(ChatFormatting.RED, "cannon.notnt"), true);
+            if (!auto) p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "cannon.notnt"));
             return;
         }
         // quantos canhoes conseguem disparar (TNT e energia)
@@ -214,7 +214,7 @@ public final class ExtLogic {
             else shots = Math.min(shots, (int) (d.batEnergy / SandevistanData.CANNON_FE));
         }
         if (shots <= 0) {
-            if (!auto) p.displayClientMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"), true);
+            if (!auto) p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
             return;
         }
         if (!creative) {
@@ -265,7 +265,7 @@ public final class ExtLogic {
         int tier = d.extTier(SandevistanData.EXT_XRAY);
         if (tier == 0 || d.xrayCd > 0f || d.xrayOn > 0f) return;
         if (!pay(d, 300f)) {
-            p.displayClientMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"), true);
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
             return;
         }
         d.xrayOn = 10f;
@@ -277,7 +277,7 @@ public final class ExtLogic {
         int eye = d.eye();
         if (eye == 2 || eye == 4) {
             if (!d.eyeOn && !d.hasEnergy()) {
-                p.displayClientMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"), true);
+                p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
                 return;
             }
             d.eyeOn = !d.eyeOn;
@@ -285,11 +285,11 @@ public final class ExtLogic {
             SandevistanLogic.send(p, d);
         } else if (eye == 3 && d.laserCd <= 0f && d.laserCharge <= 0f) {
             if (d.batEnergy < 400f * mult(d)) {
-                p.displayClientMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"), true);
+                p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
                 return;
             }
             d.laserCharge = SandevistanData.LASER_CHARGE[d.extTier(SandevistanData.EXT_EYE) - 1];
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.6f);
+            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
         }
     }
 
@@ -304,7 +304,7 @@ public final class ExtLogic {
         d.laserCharge = 0f;
         if (d.eye() != 3) return;
         if (!pay(d, 400f)) {
-            p.displayClientMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"), true);
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
             return;
         }
         fireLaser(p, d, level);
@@ -457,14 +457,14 @@ public final class ExtLogic {
     public static void toggleMantis(ServerPlayer p, SandevistanData d) {
         if (d.extTier(SandevistanData.EXT_MANTIS_R) == 0 && d.extTier(SandevistanData.EXT_MANTIS_L) == 0) return;
         d.mantisOn = !d.mantisOn;
-        p.displayClientMessage(Tx.t(d.mantisOn ? ChatFormatting.GREEN : ChatFormatting.GRAY, d.mantisOn ? "mantis.on" : "mantis.off"), true);
+        p.sendOverlayMessage(Tx.t(d.mantisOn ? ChatFormatting.GREEN : ChatFormatting.GRAY, d.mantisOn ? "mantis.on" : "mantis.off"));
         SandevistanLogic.send(p, d);
     }
 
     public static void toggleInjector(ServerPlayer p, SandevistanData d) {
         if (d.extTier(SandevistanData.EXT_INJECTOR) == 0) return;
         d.injOn = !d.injOn;
-        p.displayClientMessage(Tx.t(d.injOn ? ChatFormatting.GREEN : ChatFormatting.GRAY, d.injOn ? "injector.on" : "injector.off"), true);
+        p.sendOverlayMessage(Tx.t(d.injOn ? ChatFormatting.GREEN : ChatFormatting.GRAY, d.injOn ? "injector.on" : "injector.off"));
         SandevistanLogic.send(p, d);
     }
 
@@ -487,7 +487,7 @@ public final class ExtLogic {
             if (SandevistanLogic.takeImmuno(p, ((ImmunoItem) syr.getItem()).tier())) {
                 syr.shrink(1);
                 SandevistanLogic.give(p, new ItemStack(ModRegistries.SERINGA.get()));
-                p.displayClientMessage(Tx.t(ChatFormatting.AQUA, "injector.immuno"), true);
+                p.sendOverlayMessage(Tx.t(ChatFormatting.AQUA, "injector.immuno"));
                 p.level().playSound(null, p.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8f, 1.5f);
             }
             return;
@@ -498,8 +498,8 @@ public final class ExtLogic {
             ItemStack pill = find(p, PillItem.class);
             if (SandevistanLogic.takePill(p, ((PillItem) pill.getItem()).tier())) {
                 pill.shrink(1);
-                p.displayClientMessage(Tx.t(ChatFormatting.AQUA, "injector.pill"), true);
-                p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 0.6f, 1.6f);
+                p.sendOverlayMessage(Tx.t(ChatFormatting.AQUA, "injector.pill"));
+                p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.6f, 1.6f);
             }
         }
     }

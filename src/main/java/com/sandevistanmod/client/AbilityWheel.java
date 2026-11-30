@@ -18,7 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Seletor de habilidades: segure a tecla de selecao e role o mouse para trocar de habilidade; a tecla de uso ativa a escolhida.
@@ -39,11 +39,11 @@ public final class AbilityWheel {
         List<Ability> out = new ArrayList<>();
         if (d.implanted) {
             ItemStack st = new ItemStack(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant, 1));
-            out.add(new Ability(st, st.getHoverName(), () -> PacketDistributor.sendToServer(new ActionPayload(0))));
+            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(0))));
         }
         if (d.extTier(SandevistanData.EXT_XRAY) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_XRAY, d.ext[SandevistanData.EXT_XRAY], 0));
-            out.add(new Ability(st, st.getHoverName(), () -> PacketDistributor.sendToServer(new ActionPayload(20))));
+            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(20))));
         }
         if (d.eye() != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_EYE, d.ext[SandevistanData.EXT_EYE], d.eyeType));
@@ -54,7 +54,7 @@ public final class AbilityWheel {
             else if (tog) en = en.copy().append(" ").append(Tx.t(d.eyeOn ? "wheel.on" : "wheel.off"));
             out.add(new Ability(st, en, () -> {
                 if (ClientData.DATA.eye() == 1) ExtClient.zoomToggle = !ExtClient.zoomToggle;
-                else PacketDistributor.sendToServer(new ActionPayload(21));
+                else ClientPacketDistributor.sendToServer(new ActionPayload(21));
             }));
         }
         int mr = d.extTier(SandevistanData.EXT_MANTIS_R);
@@ -63,19 +63,19 @@ public final class AbilityWheel {
             ItemStack st = new ItemStack(mr != 0 ? ModRegistries.extItem(SandevistanData.EXT_MANTIS_R, d.ext[SandevistanData.EXT_MANTIS_R], 0)
                     : ModRegistries.extItem(SandevistanData.EXT_MANTIS_L, d.ext[SandevistanData.EXT_MANTIS_L], 0));
             Component name = st.getHoverName().copy().append(" ").append(Tx.t(d.mantisOn ? "wheel.on" : "wheel.off"));
-            out.add(new Ability(st, name, () -> PacketDistributor.sendToServer(new ActionPayload(23))));
+            out.add(new Ability(st, name, () -> ClientPacketDistributor.sendToServer(new ActionPayload(23))));
         }
         int cr = d.extTier(SandevistanData.EXT_CANNON_R);
         int cl = d.extTier(SandevistanData.EXT_CANNON_L);
         if (cr != 0 || cl != 0) {
             ItemStack st = new ItemStack(cr != 0 ? ModRegistries.extItem(SandevistanData.EXT_CANNON_R, cr, 0)
                     : ModRegistries.extItem(SandevistanData.EXT_CANNON_L, cl, 0));
-            out.add(new Ability(st, st.getHoverName(), () -> PacketDistributor.sendToServer(new ActionPayload(24))));
+            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(24))));
         }
         if (d.extTier(SandevistanData.EXT_INJECTOR) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_INJECTOR, d.ext[SandevistanData.EXT_INJECTOR], 0));
             Component name = st.getHoverName().copy().append(" ").append(Tx.t(d.injOn ? "wheel.on" : "wheel.off"));
-            out.add(new Ability(st, name, () -> PacketDistributor.sendToServer(new ActionPayload(22))));
+            out.add(new Ability(st, name, () -> ClientPacketDistributor.sendToServer(new ActionPayload(22))));
         }
         return out;
     }

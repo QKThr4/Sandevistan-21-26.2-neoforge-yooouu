@@ -10,9 +10,7 @@ import net.minecraft.world.inventory.Slot;
 /** Tela do carregador e do gerador a combustivel. */
 public class EnergyScreen extends AbstractContainerScreen<EnergyMenu> {
     public EnergyScreen(EnergyMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, inv, title, 176, 166);
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

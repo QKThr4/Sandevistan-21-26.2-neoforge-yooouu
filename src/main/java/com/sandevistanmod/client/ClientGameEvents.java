@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 @EventBusSubscriber(modid = SandevistanMod.MODID, value = Dist.CLIENT)
 public final class ClientGameEvents {
@@ -85,13 +85,13 @@ public final class ClientGameEvents {
             if (mc.screen == null) mc.setScreen(new SandevistanScreen());
         }
         while (ModKeys.TOGGLE.consumeClick()) {
-            PacketDistributor.sendToServer(new ActionPayload(0));
+            ClientPacketDistributor.sendToServer(new ActionPayload(0));
         }
         while (ModKeys.EYE.consumeClick()) {
-            if (mc.screen == null && ClientData.DATA.eye() > 1) PacketDistributor.sendToServer(new ActionPayload(21));
+            if (mc.screen == null && ClientData.DATA.eye() > 1) ClientPacketDistributor.sendToServer(new ActionPayload(21));
         }
         while (ModKeys.XRAY.consumeClick()) {
-            if (mc.screen == null && ClientData.DATA.extTier(SandevistanData.EXT_XRAY) != 0) PacketDistributor.sendToServer(new ActionPayload(20));
+            if (mc.screen == null && ClientData.DATA.extTier(SandevistanData.EXT_XRAY) != 0) ClientPacketDistributor.sendToServer(new ActionPayload(20));
         }
     }
 

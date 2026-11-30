@@ -80,7 +80,7 @@ public class CableBlock extends Block {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         int m = (state.getValue(MODE) + 1) % 3;
         level.setBlock(pos, state.setValue(MODE, m), 3);
-        player.displayClientMessage(Tx.t(m == 0 ? ChatFormatting.YELLOW : m == 1 ? ChatFormatting.AQUA : ChatFormatting.GOLD, "cable.mode." + m), true);
+        player.sendOverlayMessage(Tx.t(m == 0 ? ChatFormatting.YELLOW : m == 1 ? ChatFormatting.AQUA : ChatFormatting.GOLD, "cable.mode." + m));
         return InteractionResult.CONSUME;
     }
 

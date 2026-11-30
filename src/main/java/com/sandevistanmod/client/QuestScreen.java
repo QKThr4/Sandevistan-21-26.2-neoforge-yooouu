@@ -11,7 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Missoes do Ripperdoc: cada licenca (tier II, III, IV) libera os crafts daquele tier na bancada. */
 public class QuestScreen extends Screen {
@@ -32,7 +32,7 @@ public class QuestScreen extends Screen {
     }
 
     private static void send(int code) {
-        PacketDistributor.sendToServer(new DoctorActionPayload(-(20000 + code)));
+        ClientPacketDistributor.sendToServer(new DoctorActionPayload(-(20000 + code)));
     }
 
     @Override

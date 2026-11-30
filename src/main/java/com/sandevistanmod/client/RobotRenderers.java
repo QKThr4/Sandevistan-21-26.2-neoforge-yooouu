@@ -33,7 +33,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** Renderizadores dos robos: modelos do jogo com texturas de metal proprias. */
-@EventBusSubscriber(modid = SandevistanMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SandevistanMod.MODID, value = Dist.CLIENT)
 public final class RobotRenderers {
     private RobotRenderers() {}
 

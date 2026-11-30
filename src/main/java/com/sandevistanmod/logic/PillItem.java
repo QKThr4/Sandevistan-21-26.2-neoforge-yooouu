@@ -52,7 +52,7 @@ public class PillItem extends Item implements MedTier {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (!level.isClientSide() && entity instanceof ServerPlayer sp) {
             if (!SandevistanLogic.takePill(sp, tier)) return stack;
-            level.playSound(null, sp.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1f, 1.3f);
+            level.playSound(null, sp.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 1f, 1.3f);
             if (!sp.getAbilities().instabuild) stack.shrink(1);
         }
         return stack;

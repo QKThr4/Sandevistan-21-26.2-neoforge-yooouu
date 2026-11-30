@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Aba J: implantes do jogador (so visual), Carga Cibernetica, chips, botoes do HUD e a aba de efeitos de cada implante. */
 public class SandevistanScreen extends Screen {
@@ -150,7 +150,7 @@ public class SandevistanScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
         int keyCode = ev.key(), scanCode = ev.scancode(), modifiers = ev.modifiers();
-        if (ModKeys.SCREEN.matches(keyCode, scanCode)) {
+        if (ModKeys.SCREEN.matches(ev)) {
             onClose();
             return true;
         }
@@ -226,19 +226,19 @@ public class SandevistanScreen extends Screen {
             java.util.List<Integer> inv = batteriesInInventory();
             for (int k = 0; k < inv.size(); k++) {
                 if (in(mx, my, pickX() + k * 20, batY())) {
-                    PacketDistributor.sendToServer(new ActionPayload(30 + inv.get(k)));
+                    ClientPacketDistributor.sendToServer(new ActionPayload(30 + inv.get(k)));
                     return true;
                 }
             }
         }
         if (button == 0 && tab == 2 && ClientData.DATA.batType != 0 && in(mx, my, batX(), batY())) {
-            PacketDistributor.sendToServer(new ActionPayload(6));
+            ClientPacketDistributor.sendToServer(new ActionPayload(6));
             return true;
         }
         if (button == 0 && tab == 0) {
             for (int i = 0; i < 2; i++) {
                 if (ClientData.DATA.chip[i] != 0 && in(mx, my, chipX(i), chipY())) {
-                    PacketDistributor.sendToServer(new ActionPayload(2 + i));
+                    ClientPacketDistributor.sendToServer(new ActionPayload(2 + i));
                     return true;
                 }
             }

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /** Liga as baterias e os blocos de energia ao sistema de FE do NeoForge (outros mods carregam e puxam energia deles). */
-@EventBusSubscriber(modid = SandevistanMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = SandevistanMod.MODID)
 public final class EnergyEvents {
     private EnergyEvents() {}
 

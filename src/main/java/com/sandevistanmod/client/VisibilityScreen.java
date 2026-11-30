@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Visibilidade dos implantes de ferro no corpo: bracos e pernas, cada um independente. */
 public class VisibilityScreen extends Screen {
@@ -24,9 +24,9 @@ public class VisibilityScreen extends Screen {
     protected void init() {
         int cx = this.width / 2;
         int y = this.height / 2 - 40;
-        armsBtn = addRenderableWidget(Button.builder(armsLabel(), b -> PacketDistributor.sendToServer(new ActionPayload(4)))
+        armsBtn = addRenderableWidget(Button.builder(armsLabel(), b -> ClientPacketDistributor.sendToServer(new ActionPayload(4)))
                 .bounds(cx - 90, y + 8, 180, 20).build());
-        legsBtn = addRenderableWidget(Button.builder(legsLabel(), b -> PacketDistributor.sendToServer(new ActionPayload(5)))
+        legsBtn = addRenderableWidget(Button.builder(legsLabel(), b -> ClientPacketDistributor.sendToServer(new ActionPayload(5)))
                 .bounds(cx - 90, y + 34, 180, 20).build());
         addRenderableWidget(Button.builder(Tx.t("btn.back"), b -> onClose())
                 .bounds(cx - 90, y + 66, 180, 20).build());

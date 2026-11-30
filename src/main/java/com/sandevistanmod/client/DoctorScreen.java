@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Tela do Ripperdoc: menu (Loja / Implantes), encaixe do Sandevistan na silhueta e loja de remedios. */
 public class DoctorScreen extends Screen {
@@ -217,11 +217,11 @@ public class DoctorScreen extends Screen {
             implantBtn = addRenderableWidget(Button.builder(Tx.t("doc.btn.implant"), b -> {
                         // implanta de uma vez TODOS os implantes que estao encaixados
                         int mask = pendingMask();
-                        if (mask != 0) PacketDistributor.sendToServer(new DoctorActionPayload(100 + (packedTiers() << 12) + (mask << 3) + placedVar));
+                        if (mask != 0) ClientPacketDistributor.sendToServer(new DoctorActionPayload(100 + (packedTiers() << 12) + (mask << 3) + placedVar));
                         for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
                             int s = SandevistanData.SLOT_COUNT + e;
                             if (placed[s] && ClientData.DATA.ext[e] == 0) {
-                                PacketDistributor.sendToServer(new DoctorActionPayload(
+                                ClientPacketDistributor.sendToServer(new DoctorActionPayload(
                                         com.sandevistanmod.logic.ExtLogic.installCode(e, placedTier[s], e == SandevistanData.EXT_EYE ? placedEye : 0)));
                             }
                         }
@@ -229,28 +229,28 @@ public class DoctorScreen extends Screen {
                     .bounds(cx - 37, top + 212, 74, 20).build());
             removeBtn = addRenderableWidget(Button.builder(Tx.t("doc.btn.remove"), b -> {
                         if (sel >= 0 && isExt(sel)) {
-                            PacketDistributor.sendToServer(new DoctorActionPayload(com.sandevistanmod.logic.ExtLogic.removeCode(extIdx(sel))));
+                            ClientPacketDistributor.sendToServer(new DoctorActionPayload(com.sandevistanmod.logic.ExtLogic.removeCode(extIdx(sel))));
                         } else if (sel >= 0) {
-                            PacketDistributor.sendToServer(new DoctorActionPayload(20 + sel));
+                            ClientPacketDistributor.sendToServer(new DoctorActionPayload(20 + sel));
                         }
                     })
                     .bounds(cx - 50, top + 212, 100, 20).build());
             repairBtn = addRenderableWidget(Button.builder(Tx.t("doc.btn.repair"), b -> {
                         int side = mantisSide(sel);
-                        if (side >= 0) PacketDistributor.sendToServer(new DoctorActionPayload(com.sandevistanmod.logic.ExtLogic.repairCode(side)));
+                        if (side >= 0) ClientPacketDistributor.sendToServer(new DoctorActionPayload(com.sandevistanmod.logic.ExtLogic.repairCode(side)));
                     })
                     .bounds(cx + 54, top + 212, 80, 20).build());
             addRenderableWidget(Button.builder(Tx.t("doc.btn.back"), b -> setMode(MENU))
                     .bounds(px() + 6, top + 6, 50, 16).build());
         } else {
             buy1 = addRenderableWidget(Button.builder(Tx.t("doc.btn.buy"), b ->
-                            PacketDistributor.sendToServer(new DoctorActionPayload(3)))
+                            ClientPacketDistributor.sendToServer(new DoctorActionPayload(3)))
                     .bounds(cx + 50, top + 62, 60, 20).build());
             buy2 = addRenderableWidget(Button.builder(Tx.t("doc.btn.buy"), b ->
-                            PacketDistributor.sendToServer(new DoctorActionPayload(4)))
+                            ClientPacketDistributor.sendToServer(new DoctorActionPayload(4)))
                     .bounds(cx + 50, top + 98, 60, 20).build());
             buy3 = addRenderableWidget(Button.builder(Tx.t("doc.btn.buy"), b ->
-                            PacketDistributor.sendToServer(new DoctorActionPayload(5)))
+                            ClientPacketDistributor.sendToServer(new DoctorActionPayload(5)))
                     .bounds(cx + 50, top + 134, 60, 20).build());
             addRenderableWidget(Button.builder(Tx.t("doc.btn.back"), b -> setMode(MENU))
                     .bounds(px() + 6, top + 6, 50, 16).build());

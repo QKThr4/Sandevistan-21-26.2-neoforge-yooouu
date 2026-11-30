@@ -147,8 +147,8 @@ public class BenchMenu extends AbstractContainerMenu {
         if (r == null && player instanceof ServerPlayer sp0) {
             BenchRecipes.Recipe lk = lockedMatch();
             if (lk != null) {
-                sp0.displayClientMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.RED, "bench.locked",
-                        com.sandevistanmod.logic.Quests.needed(lk.out())), true);
+                sp0.sendOverlayMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.RED, "bench.locked",
+                        com.sandevistanmod.logic.Quests.needed(lk.out())));
             }
         }
         result.setItem(0, out);
@@ -192,7 +192,7 @@ public class BenchMenu extends AbstractContainerMenu {
         BenchRecipes.Recipe r = list.get(index);
         int reqTier = com.sandevistanmod.logic.Quests.needed(r.out());
         if (reqTier > com.sandevistanmod.data.SandevistanData.get(p).licence) {
-            if (p instanceof ServerPlayer sp1) sp1.displayClientMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.RED, "bench.locked", reqTier), true);
+            if (p instanceof ServerPlayer sp1) sp1.sendOverlayMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.RED, "bench.locked", reqTier));
             return;
         }
         List<ItemStack> inv = p.getInventory().getNonEquipmentItems();

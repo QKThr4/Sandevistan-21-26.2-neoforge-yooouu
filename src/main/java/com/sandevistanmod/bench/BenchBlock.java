@@ -39,7 +39,7 @@ public class BenchBlock extends Block {
         int steel = 0;
         int iron = 0;
         for (int k = 0; k < n * 2; k++) {
-            if (level.random.nextBoolean()) steel++;
+            if (level.getRandom().nextBoolean()) steel++;
             else iron++;
         }
         if (!player.getAbilities().instabuild) stack.shrink(n);

@@ -100,13 +100,13 @@ public final class ToolEvents {
         LivingEntity t = e.getEntity();
         if (t.level().isClientSide() || !t.isAlive()) return;
         int fr = ToolMods.maxTier(w, ToolMods.FREEZE);
-        if (fr > 0 && !t.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)) {
+        if (fr > 0 && !t.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)) {
             t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, (2 + fr) * 20, 1));
             t.setTicksFrozen(t.getTicksRequiredToFreeze() + (2 + fr) * 40);
             if (t.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getY() + t.getBbHeight() / 2, t.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
         }
         int vn = ToolMods.maxTier(w, ToolMods.VENOM);
-        if (vn > 0 && !t.getType().is(EntityTypeTags.UNDEAD)) t.addEffect(new MobEffectInstance(MobEffects.POISON, 5 * 20, vn - 1));
+        if (vn > 0 && !t.is(EntityTypeTags.UNDEAD)) t.addEffect(new MobEffectInstance(MobEffects.POISON, 5 * 20, vn - 1));
         int wi = ToolMods.maxTier(w, ToolMods.WITHER);
         if (wi > 0) {
             MobEffectInstance eff = new MobEffectInstance(MobEffects.WITHER, 5 * 20, wi - 1);

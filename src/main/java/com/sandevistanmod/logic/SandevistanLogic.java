@@ -102,7 +102,7 @@ public final class SandevistanLogic {
     }
 
     static void bar(ServerPlayer p, Component c) {
-        p.displayClientMessage(c, true);
+        p.sendOverlayMessage(c);
     }
 
     static void give(ServerPlayer p, ItemStack s) {
@@ -755,7 +755,7 @@ public final class SandevistanLogic {
         // ligar com a Mente em 0 tambem custa os 3 coracoes (o tick aplica ao ver a Mente zerada)
         if (d.mind <= 0f) d.zeroWarned = false;
         applyBoost(p);
-        updateTickRate(p.server);
+        updateTickRate(p.level().getServer());
         broadcastState(p, d);
         send(p, d);
     }
@@ -767,7 +767,7 @@ public final class SandevistanLogic {
         // para o jogador no lugar: sem isso ele sairia disparado com a velocidade que tinha
         p.setDeltaMovement(Vec3.ZERO);
         p.hurtMarked = true;
-        updateTickRate(p.server);
+        updateTickRate(p.level().getServer());
         broadcastState(p, d);
         send(p, d);
     }
@@ -894,7 +894,7 @@ public final class SandevistanLogic {
         if (locked(d) && p.containerMenu != p.inventoryMenu) p.closeContainer();
         // com o jogo mais lento cada tick dura mais: divide pelo tick rate para o tempo real continuar o mesmo
         // dt vem da taxa REAL do servidor (nao do cache): assim a Mente nunca gasta rapido demais
-        float rate = Math.max(1f, p.server.tickRateManager().tickrate());
+        float rate = Math.max(1f, p.level().getServer().tickRateManager().tickrate());
         if (d.zeroHitCd > 0f) d.zeroHitCd = Math.max(0f, d.zeroHitCd - 1f / rate);
         cyberTick(p, d, 1f / rate);
         LowMind.tick(p, d, 1f / rate);
@@ -1439,7 +1439,7 @@ public final class SandevistanLogic {
             d.active = false;
             removeBoost(p);
         }
-        updateTickRate(p.server);
+        updateTickRate(p.level().getServer());
         LAST_CODE.remove(p.getUUID());
         LAST_SENT.remove(p.getUUID());
         LAST_SIG.remove(p.getUUID());

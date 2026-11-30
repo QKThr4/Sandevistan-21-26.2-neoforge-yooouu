@@ -24,7 +24,7 @@ dependencies {
     // so a API do JEI para compilar; o JEI de verdade e opcional em jogo
     compileOnly "mezz.jei:jei-26.2-neoforge-api:${jei_version}"
     // so a API do EMI para compilar; o EMI de verdade e opcional em jogo
-    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    // EMI desativado ate achar a versao certa para 26.2
 }
 
 base {
@@ -57,3 +57,5 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '3000']
 }
+
+apply from: 'diag.gradle'

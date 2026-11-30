@@ -47,7 +47,7 @@ public class StorageBatteryBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (level.getBlockEntity(pos) instanceof StorageBatteryEntity be) {
-            player.displayClientMessage(Tx.t(ChatFormatting.AQUA, "energy.storage", be.energy(), StorageBatteryEntity.CAP), true);
+            player.sendOverlayMessage(Tx.t(ChatFormatting.AQUA, "energy.storage", be.energy(), StorageBatteryEntity.CAP));
         }
         return InteractionResult.CONSUME;
     }

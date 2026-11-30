@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Tela das bancadas: grade 3x3, resultado e, ao lado, o livro de receitas (clique para preencher com o que voce tem). */
 public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
@@ -36,9 +36,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private static final int PER_PAGE = 5;
 
     public BenchScreen(BenchMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, inv, title, 176, 166);
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -51,7 +49,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             sync();
         }).bounds(leftPos + imageWidth - 58, topPos - 20, 58, 18).build());
         fill = addRenderableWidget(Button.builder(Tx.t("bench.fill"), b -> {
-            if (selected >= 0) PacketDistributor.sendToServer(new BenchFillPayload(selected));
+            if (selected >= 0) ClientPacketDistributor.sendToServer(new BenchFillPayload(selected));
         }).bounds(panelX() + 4, topPos + imageHeight - 22, 74, 18).build());
         back = addRenderableWidget(Button.builder(Tx.t("bench.back"), b -> {
             selected = -1;
@@ -94,7 +92,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent ev) {
         int key = ev.key(), sc = ev.scancode(), mod = ev.modifiers();
-        if (search != null && search.isFocused() && key != 256) return search.keyPressed(key, sc, mod) || search.canConsumeInput();
+        if (search != null && search.isFocused() && key != 256) return search.keyPressed(ev) || search.canConsumeInput();
         return super.keyPressed(ev);
     }
 

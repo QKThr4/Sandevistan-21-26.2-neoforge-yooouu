@@ -47,7 +47,7 @@ public class ExtItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide()) player.displayClientMessage(Tx.t(ChatFormatting.YELLOW, "ext.toDoctor"), true);
+        if (level.isClientSide()) player.sendOverlayMessage(Tx.t(ChatFormatting.YELLOW, "ext.toDoctor"));
         return InteractionResult.PASS;
     }
 

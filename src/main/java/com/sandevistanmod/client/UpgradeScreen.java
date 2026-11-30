@@ -11,9 +11,7 @@ import net.minecraft.world.inventory.Slot;
 /** Tela da Mesa de Upgrades (desenhada por codigo, no estilo das bancadas). */
 public class UpgradeScreen extends AbstractContainerScreen<UpgradeMenu> {
     public UpgradeScreen(UpgradeMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        this.imageWidth = 176;
-        this.imageHeight = 166;
+        super(menu, inv, title, 176, 166);
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

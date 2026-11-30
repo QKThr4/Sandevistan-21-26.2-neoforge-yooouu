@@ -68,7 +68,7 @@ public final class LowMind {
             ItemStack held = p.getMainHandItem();
             if (!held.isEmpty() && !SandevistanLogic.locked(d)) {
                 p.stopUsingItem();
-                p.getCooldowns().addCooldown(held.getItem(), 10);
+                p.getCooldowns().addCooldown(held, 10);
             }
         }
 

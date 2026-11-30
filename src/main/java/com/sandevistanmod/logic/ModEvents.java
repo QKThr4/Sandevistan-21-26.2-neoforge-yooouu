@@ -214,10 +214,10 @@ public final class ModEvents {
         e.setCanceled(true);
         if (SandevistanLogic.locked(SandevistanData.get(sp))) return;
         if (!SandevistanLogic.applyImmuno(target, sp, im.tier())) return;
-        sp.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_DRINK,
+        sp.level().playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_DRINK.value(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
-        sp.displayClientMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.AQUA, "immuno.injected",
-                target.getDisplayName()), true);
+        sp.sendOverlayMessage(com.sandevistanmod.data.Tx.t(net.minecraft.ChatFormatting.AQUA, "immuno.injected",
+                target.getDisplayName()));
         if (!sp.getAbilities().instabuild) {
             held.shrink(1);
             net.minecraft.world.item.ItemStack bottle = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE);

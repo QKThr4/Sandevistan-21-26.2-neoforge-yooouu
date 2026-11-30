@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * Jetpack e Lamina Mantis como item: o mesmo modelo 3D que aparece no corpo (nao um icone 2D).
  * Usado pelos arquivos assets/sandevistan/items/*.json com {"type":"sandevistan:mesh","mesh":"jetpack"|"mantis_r"}.
  */
-@EventBusSubscriber(modid = SandevistanMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SandevistanMod.MODID, value = Dist.CLIENT)
 public final class ItemMeshRenderer implements SpecialModelRenderer<Void> {
     private final boolean jet;
 
