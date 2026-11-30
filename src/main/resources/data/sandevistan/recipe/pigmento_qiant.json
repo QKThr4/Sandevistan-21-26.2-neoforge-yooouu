@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:orange_dye",
+    "sandevistan:fluido_refrigerante"
+  ],
+  "result": {
+    "id": "sandevistan:pigmento_qiant",
+    "count": 2
+  }
+}

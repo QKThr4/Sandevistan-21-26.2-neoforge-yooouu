@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "TAT",
+    "III"
+  ],
+  "key": {
+    "S": "sandevistan:lingote_aco",
+    "T": "sandevistan:servo_motor",
+    "A": "minecraft:anvil",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "sandevistan:mesa_upgrades",
+    "count": 1
+  }
+}

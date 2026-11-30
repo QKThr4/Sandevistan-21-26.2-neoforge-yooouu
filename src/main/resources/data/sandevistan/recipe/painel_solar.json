@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "PCP",
+    "III"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "P": "sandevistan:placa_circuito",
+    "C": "sandevistan:capacitor",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "sandevistan:painel_solar",
+    "count": 1
+  }
+}

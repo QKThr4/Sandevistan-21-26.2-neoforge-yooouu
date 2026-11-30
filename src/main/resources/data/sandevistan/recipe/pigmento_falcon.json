@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:green_dye",
+    "sandevistan:fluido_refrigerante"
+  ],
+  "result": {
+    "id": "sandevistan:pigmento_falcon",
+    "count": 2
+  }
+}

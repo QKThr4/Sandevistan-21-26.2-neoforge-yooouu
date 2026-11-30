@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "CVC",
+    " B "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "V": "sandevistan:ventoinha",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "sandevistan:nucleo",
+    "count": 1
+  }
+}

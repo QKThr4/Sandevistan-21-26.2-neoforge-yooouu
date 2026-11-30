@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ILI",
+    "SCS",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lava_bucket",
+    "S": "sandevistan:servo_motor",
+    "C": "sandevistan:capacitor"
+  },
+  "result": {
+    "id": "sandevistan:gerador_termico",
+    "count": 1
+  }
+}

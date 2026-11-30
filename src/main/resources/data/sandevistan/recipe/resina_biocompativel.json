@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:honey_bottle",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "sandevistan:resina_biocompativel",
+    "count": 2
+  }
+}

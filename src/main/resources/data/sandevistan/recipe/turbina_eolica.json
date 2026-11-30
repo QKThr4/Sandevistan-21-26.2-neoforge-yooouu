@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VSV",
+    "III"
+  ],
+  "key": {
+    "V": "sandevistan:ventoinha",
+    "S": "sandevistan:servo_motor",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "sandevistan:turbina_eolica",
+    "count": 1
+  }
+}
