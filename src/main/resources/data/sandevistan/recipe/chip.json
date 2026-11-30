@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ER",
+    "IN"
+  ],
+  "key": {
+    "E": "minecraft:emerald",
+    "R": "minecraft:redstone",
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "sandevistan:chip",
+    "count": 1
+  }
+}

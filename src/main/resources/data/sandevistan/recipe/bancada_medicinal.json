@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "S": "sandevistan:seringa",
+    "P": "#minecraft:planks",
+    "C": "minecraft:composter"
+  },
+  "result": {
+    "id": "sandevistan:bancada_medicinal",
+    "count": 1
+  }
+}

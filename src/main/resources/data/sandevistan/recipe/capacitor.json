@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:redstone",
+    "minecraft:amethyst_shard",
+    "sandevistan:barra_solda"
+  ],
+  "result": {
+    "id": "sandevistan:capacitor",
+    "count": 2
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "IFI",
+    "ISI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "F": "minecraft:furnace",
+    "S": "sandevistan:servo_motor"
+  },
+  "result": {
+    "id": "sandevistan:gerador_combustivel",
+    "count": 1
+  }
+}

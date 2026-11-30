@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:string",
+    "minecraft:slime_ball",
+    "minecraft:emerald"
+  ],
+  "result": {
+    "id": "sandevistan:fibra_sinaptica",
+    "count": 1
+  }
+}

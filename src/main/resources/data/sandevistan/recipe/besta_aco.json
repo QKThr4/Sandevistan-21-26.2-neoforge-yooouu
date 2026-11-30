@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TST",
+    "XHX",
+    " T "
+  ],
+  "key": {
+    "S": "sandevistan:lingote_aco",
+    "T": "minecraft:stick",
+    "X": "minecraft:string",
+    "H": "minecraft:tripwire_hook"
+  },
+  "result": {
+    "id": "sandevistan:besta_aco",
+    "count": 1
+  }
+}

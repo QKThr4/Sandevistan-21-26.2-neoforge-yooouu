@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "SBS",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "sandevistan:chip",
+    "S": "sandevistan:servo_motor",
+    "B": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "sandevistan:bancada_montagem",
+    "count": 1
+  }
+}
