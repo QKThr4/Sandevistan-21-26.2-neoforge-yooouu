@@ -70,6 +70,6 @@ public class VisibilityScreen extends Screen {
         int y = this.height / 2 - 40;
         gg.fill(cx - 110, y - 22, cx + 110, y + 96, 0xC0101410);
         gg.fill(cx - 110, y - 22, cx + 110, y - 20, 0xFF39FF14);
-        gg.centeredText(this.font, Tx.t("vis.title"), cx, y - 12, 0x39FF14);
+        gg.centeredText(this.font, Tx.t("vis.title"), cx, y - 12, 0xFF39FF14);
     }
 }

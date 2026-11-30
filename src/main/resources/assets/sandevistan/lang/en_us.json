@@ -391,6 +391,8 @@
   "sandevistan.ext.slot.8": "Blade R.",
   "sandevistan.ext.slot.9": "Blade L.",
   "sandevistan.ext.slot.10": "Injector",
+  "sandevistan.ext.slot.11": "Cannon R.",
+  "sandevistan.ext.slot.12": "Cannon L.",
   "sandevistan.battery.empty": "The battery ran out! Implants that use energy stopped working.",
   "sandevistan.injector.on": "Auto injector: on",
   "sandevistan.injector.off": "Auto injector: off",

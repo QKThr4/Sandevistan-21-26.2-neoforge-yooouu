@@ -134,6 +134,6 @@ public final class AbilityWheel {
         }
         Component name = l.get(sel).name();
         int w = l.size() * (s + 2) - 2;
-        gg.centeredText(font, name, pos[0] + w / 2, pos[1] - 11, 0xFFFFFF);
+        gg.centeredText(font, name, pos[0] + w / 2, pos[1] - 11, 0xFFFFFFFF);
     }
 }

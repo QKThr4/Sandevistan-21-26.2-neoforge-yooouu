@@ -391,6 +391,8 @@
   "sandevistan.ext.slot.8": "Lâmina D.",
   "sandevistan.ext.slot.9": "Lâmina E.",
   "sandevistan.ext.slot.10": "Injetor",
+  "sandevistan.ext.slot.11": "Canhão D.",
+  "sandevistan.ext.slot.12": "Canhão E.",
   "sandevistan.battery.empty": "A bateria acabou! Os implantes que gastam energia pararam de funcionar.",
   "sandevistan.injector.on": "Injetor automático: ligado",
   "sandevistan.injector.off": "Injetor automático: desligado",

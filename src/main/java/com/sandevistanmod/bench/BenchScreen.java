@@ -156,7 +156,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         int px = panelX();
         gg.fill(px - 1, topPos - 1, px + PANEL_W + 1, topPos + imageHeight + 1, 0xFF0B1116);
         gg.fill(px, topPos, px + PANEL_W, topPos + imageHeight, 0xFF26323C);
-        gg.text(font, Tx.t(ChatFormatting.AQUA, "bench.book"), px + 4, topPos + 4, 0xFFFFFF, false);
+        gg.text(font, Tx.t(ChatFormatting.AQUA, "bench.book"), px + 4, topPos + 4, 0xFFFFFFFF, false);
         List<BenchRecipes.Recipe> list = recipes();
         if (selected >= list.size()) selected = -1;
         if (selected >= 0) {
@@ -164,7 +164,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             gg.item(r.out(), px + 4, topPos + 18);
             if (r.out().getCount() > 1) gg.itemDecorations(font, r.out(), px + 4, topPos + 18);
             gg.text(font, font.plainSubstrByWidth(r.out().getHoverName().getString(), PANEL_W - 28), px + 24, topPos + 22, 0xFFFFFFFF, false);
-            gg.text(font, Tx.t(ChatFormatting.GRAY, "bench.needs"), px + 4, topPos + 40, 0xFFFFFF, false);
+            gg.text(font, Tx.t(ChatFormatting.GRAY, "bench.needs"), px + 4, topPos + 40, 0xFFFFFFFF, false);
             int total = r.in().size();
             int pages = Math.max(1, (total + PER_PAGE - 1) / PER_PAGE);
             if (page >= pages) page = 0;
@@ -180,7 +180,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
                 y += 17;
             }
             if (locked(r)) gg.text(font, Tx.t(ChatFormatting.RED, "bench.locked.tip", com.sandevistanmod.logic.Quests.needed(r.out())),
-                    px + 4, topPos + imageHeight - 34, 0xFFFFFF, false);
+                    px + 4, topPos + imageHeight - 34, 0xFFFFFFFF, false);
             return;
         }
         scroll = Math.max(0, Math.min(Math.max(0, vis.size() - ROWS), scroll));
@@ -196,7 +196,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             String name = font.plainSubstrByWidth(r.out().getHoverName().getString(), PANEL_W - 30);
             boolean lk = locked(r);
             gg.text(font, name, px + 24, ry + 7, lk ? 0xFF8A6A6A : canMake(r) ? 0xFF7CFFA0 : 0xFFC8D2DC, false);
-            if (lk) gg.text(font, "\u00a7c#" + com.sandevistanmod.logic.Quests.needed(r.out()), px + PANEL_W - 18, ry + 7, 0xFFFFFF, false);
+            if (lk) gg.text(font, "\u00a7c#" + com.sandevistanmod.logic.Quests.needed(r.out()), px + PANEL_W - 18, ry + 7, 0xFFFFFFFF, false);
         }
         if (vis.size() > ROWS) {
             gg.text(font, (scroll + 1) + "-" + Math.min(vis.size(), scroll + ROWS) + "/" + vis.size(),

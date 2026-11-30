@@ -87,30 +87,30 @@ public class QuestScreen extends Screen {
         SandevistanData d = ClientData.DATA;
         gg.fill(x0, top, x0 + 270, top + 250, 0xD0101214);
         gg.fill(x0, top, x0 + 270, top + 2, 0xFFFF2040);
-        gg.centeredText(this.font, Tx.t("quest.title"), cx, top + 8, 0xFF5566);
-        gg.centeredText(this.font, Tx.t("quest.current", romano(d.licence)), cx, top + 24, 0x33CCFF);
+        gg.centeredText(this.font, Tx.t("quest.title"), cx, top + 8, 0xFFFF5566);
+        gg.centeredText(this.font, Tx.t("quest.current", romano(d.licence)), cx, top + 24, 0xFF33CCFF);
         Quests.Quest q = Quests.current(d);
         if (q == null) {
-            gg.centeredText(this.font, Tx.t("quest.all"), cx, top + 110, 0x55FF55);
+            gg.centeredText(this.font, Tx.t("quest.all"), cx, top + 110, 0xFF55FF55);
             return;
         }
-        gg.centeredText(this.font, Tx.t("quest.name." + q.tier()), cx, top + 40, 0xFFFFFF);
-        gg.textWithWordWrap(this.font, Tx.t("quest.desc." + q.tier()), x0 + 10, top + 54, 250, 0xAAAAAA);
+        gg.centeredText(this.font, Tx.t("quest.name." + q.tier()), cx, top + 40, 0xFFFFFFFF);
+        gg.textWithWordWrap(this.font, Tx.t("quest.desc." + q.tier()), x0 + 10, top + 54, 250, 0xFFAAAAAA);
         int y = top + 86;
         for (int i = 0; i < q.objs().size(); i++) {
             Quests.Obj o = q.objs().get(i);
             int prog = d.qOn ? d.qp[i] : 0;
             boolean ok = prog >= o.target();
-            gg.text(this.font, o.label(), x0 + 10, y, ok ? 0x55FF55 : 0xDDDDDD, false);
+            gg.text(this.font, o.label(), x0 + 10, y, 0xFF000000 | (ok ? 0xFF55FF55 : 0xFFDDDDDD), false);
             String txt;
             if (o.kind() == Quests.Kind.ACTIVE) txt = time(Math.min(prog, o.target())) + "/" + time(o.target());
             else txt = Math.min(prog, o.target()) + "/" + o.target();
             if (o.kind() == Quests.Kind.ITEM && d.qOn && !ok) txt += " (" + Tx.t("quest.have", count(o.item().get())).getString() + ")";
-            gg.text(this.font, txt, x0 + 260 - this.font.width(txt), y, ok ? 0x55FF55 : 0x88DDFF, false);
+            gg.text(this.font, txt, x0 + 260 - this.font.width(txt), y, 0xFF000000 | (ok ? 0xFF55FF55 : 0xFF88DDFF), false);
             ClientOverlay.bar(gg, x0 + 10, y + 10, 250, 4, Math.min(1f, prog / (float) o.target()), ok ? 0xFF55FF55 : 0xFF33CCFF);
             y += 20;
         }
-        gg.centeredText(this.font, Tx.t("quest.reward", q.emeralds(), q.levels(), romano(q.tier())), cx, top + 208, 0xFFD060);
+        gg.centeredText(this.font, Tx.t("quest.reward", q.emeralds(), q.levels(), romano(q.tier())), cx, top + 208, 0xFFFFD060);
     }
 
     private static String romano(int t) {

@@ -70,15 +70,15 @@ public class HudLayoutScreen extends Screen {
         gg.fill(x, y + h - 1, x + w, y + h, 0xFFFFFFFF);
         gg.fill(x, y, x + 1, y + h, 0xFFFFFFFF);
         gg.fill(x + w - 1, y, x + w, y + h, 0xFFFFFFFF);
-        gg.centeredText(this.font, label, x + w / 2, y + h / 2 - 4, 0xFFFFFF);
+        gg.centeredText(this.font, label, x + w / 2, y + h / 2 - 4, 0xFFFFFFFF);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor gg, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(gg, mouseX, mouseY, partialTick);
         int cx = this.width / 2;
-        gg.centeredText(this.font, Tx.t("layout.title"), cx, this.height / 2 - 14, 0xFFFFFF);
-        gg.centeredText(this.font, Tx.t("layout.hint"), cx, this.height / 2 - 2, 0xCCCCCC);
+        gg.centeredText(this.font, Tx.t("layout.title"), cx, this.height / 2 - 14, 0xFFFFFFFF);
+        gg.centeredText(this.font, Tx.t("layout.hint"), cx, this.height / 2 - 2, 0xFFCCCCCC);
         box(gg, mind(), mh(), Tx.t("layout.box.mind"), 0x22AA55);
         box(gg, psy(), ph(), Tx.t("layout.box.psy"), 0xAA33DD);
         box(gg, status(), sh(), Tx.t("layout.box.status"), 0x2288DD);
@@ -88,7 +88,7 @@ public class HudLayoutScreen extends Screen {
             gg.fill(x - 1, ab[1] - 1, x + ClientLayout.ABIL_SLOT + 1, ab[1] + ClientLayout.ABIL_SLOT + 1, 0xFFFFFFFF);
             gg.fill(x, ab[1], x + ClientLayout.ABIL_SLOT, ab[1] + ClientLayout.ABIL_SLOT, 0xFF2A3A44);
         }
-        gg.centeredText(this.font, Tx.t("layout.box.abil"), ab[0] + ClientLayout.abilW(ABIL_PREVIEW) / 2, ab[1] - 11, 0xFFFFFF);
+        gg.centeredText(this.font, Tx.t("layout.box.abil"), ab[0] + ClientLayout.abilW(ABIL_PREVIEW) / 2, ab[1] - 11, 0xFFFFFFFF);
     }
 
     private static final int ABIL_PREVIEW = 3;

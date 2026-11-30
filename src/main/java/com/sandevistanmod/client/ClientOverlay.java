@@ -115,7 +115,7 @@ public final class ClientOverlay {
                     .append(Tx.t("hud.title"))
                     .append(Component.literal(": "))
                     .append(d.active ? Tx.t("hud.on", time(d.secondsLeft())) : Tx.t("hud.off"));
-            gg.text(f, title, 0, 0, d.active ? 0x39FF14 : 0xAAAAAA);
+            gg.text(f, title, 0, 0, 0xFF000000 | (d.active ? 0xFF39FF14 : 0xFFAAAAAA));
             y = 12;
         }
         if (d.batType != 0) {
@@ -133,7 +133,7 @@ public final class ClientOverlay {
         bar(gg, 0, y, 110, 7, d.mind / SandevistanData.MAX_MIND, mindColor(d.mind));
         lostMark(gg, 0, y, 110, 7, SandevistanData.MAX_MIND - d.maxMind() - d.chipMind());
         chipMark(gg, 0, y, 110, 7, SandevistanData.MAX_MIND - d.maxMind() - d.chipMind(), d.chipMind());
-        gg.text(f, Tx.t("hud.mind", (int) d.mind), 0, y + 10, d.mind < 20f ? 0xFF5555 : 0x88FFAA);
+        gg.text(f, Tx.t("hud.mind", (int) d.mind), 0, y + 10, d.mind < 20f ? 0xFFFF5555 : 0xFF88FFAA);
     }
 
     private static void drawPsy(GuiGraphicsExtractor gg, Font f, SandevistanData d) {
@@ -141,7 +141,7 @@ public final class ClientOverlay {
         if (d.ins > 0f) {
             // Insanidade: barra vermelha acima da de ciberpsicose
             bar(gg, 0, 0, 110, 5, d.ins / 100f, 0xFFD01020);
-            gg.text(f, Tx.t("hud.ins", (int) d.ins), 0, 8, 0xFF5566);
+            gg.text(f, Tx.t("hud.ins", (int) d.ins), 0, 8, 0xFFFF5566);
             y0 = ClientLayout.INS_H;
         }
         if (d.psy <= 0f) return;
@@ -154,7 +154,7 @@ public final class ClientOverlay {
     private static void drawPsyBar(GuiGraphicsExtractor gg, Font f, SandevistanData d) {
         int col = d.psy >= 100f ? 0xFFFF2030 : d.psy >= 51f ? 0xFFFF6A20 : 0xFFD84AFF;
         bar(gg, 0, 0, 110, 5, d.psy / 100f, col);
-        gg.text(f, Tx.t("hud.psy", (int) d.psy), 0, 8, d.psy >= 100f ? 0xFF4455 : 0xDD88FF);
+        gg.text(f, Tx.t("hud.psy", (int) d.psy), 0, 8, d.psy >= 100f ? 0xFFFF4455 : 0xFFDD88FF);
     }
 
     private static int statusLines(SandevistanData d) {
@@ -167,17 +167,17 @@ public final class ClientOverlay {
     private static void drawStatus(GuiGraphicsExtractor gg, Font f, SandevistanData d) {
         int y = 0;
         if (d.goodMind > 0f) {
-            gg.text(f, Tx.t("hud.goodmind", time((int) Math.ceil(d.goodMind))), 0, y, 0x66FF99);
+            gg.text(f, Tx.t("hud.goodmind", time((int) Math.ceil(d.goodMind))), 0, y, 0xFF66FF99);
             y += 10;
         }
         // no maximo 2 Imunossupressores: o que esta para acabar e o proximo (cada um tem o seu tempo)
         for (int i = 0; i < Math.min(2, d.doses.size()); i++) {
-            gg.text(f, Tx.t("hud.immuno", time((int) Math.ceil(d.doses.get(i)[0]))), 0, y, 0x66CCFF);
+            gg.text(f, Tx.t("hud.immuno", time((int) Math.ceil(d.doses.get(i)[0]))), 0, y, 0xFF66CCFF);
             y += 10;
         }
         for (int i = 0; i < 2; i++) {
             if (d.chip[i] != 0 && d.chipLoad[i] > 0f) {
-                gg.text(f, Tx.t("chip.dl", (int) Math.ceil(d.chipLoad[i])), 0, y, 0x55DDFF);
+                gg.text(f, Tx.t("chip.dl", (int) Math.ceil(d.chipLoad[i])), 0, y, 0xFF55DDFF);
                 y += 10;
             }
         }

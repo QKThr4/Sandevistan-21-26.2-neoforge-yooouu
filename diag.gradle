@@ -1,0 +1,32 @@
+// DIAGNOSTICO TEMPORARIO (tridente arremessado). Pode apagar depois.
+tasks.named('compileJava') {
+    doFirst {
+      try {
+        def names = ['ThrownTridentRenderer','ThrownTridentRenderState','TridentModel','ThrownItemRenderer','ItemStackRenderState','EntityRenderState','ThrownTrident','ItemModelResolver','ArrowRenderer','AbstractArrow']
+        def want = names as Set
+        def found = [:].withDefault { [] }
+        sourceSets.main.compileClasspath.files.each { f ->
+            if (!f.name.endsWith('.jar')) return
+            new java.util.zip.ZipFile(f).withCloseable { z ->
+                z.entries().each { e ->
+                    def n = e.name
+                    if (!n.endsWith('.class') || !n.startsWith('net/minecraft')) return
+                    def simple = n.substring(n.lastIndexOf('/') + 1, n.length() - 6)
+                    if (want.contains(simple)) found[simple] << n.substring(0, n.length() - 6).replace('/', '.')
+                }
+            }
+        }
+        println '=====DIAG CLASSES====='
+        def cp = sourceSets.main.compileClasspath.asPath
+        names.each { nm ->
+            found[nm].each { cls ->
+                println "DIAG-MEMBERS ${cls}"
+                def p = new ProcessBuilder('javap', '-protected', '-cp', cp, cls).redirectErrorStream(true).start()
+                p.inputStream.eachLine { l -> if (nm != 'AbstractArrow' && nm != 'ThrownTrident' || l =~ /(Pickup|Item|Stack|getDefault)/) println "DIAG   ${l.trim()}" }
+                p.waitFor()
+            }
+        }
+        println '=====DIAG END====='
+      } catch (Throwable t) { println "DIAG FAIL ${t}" }
+    }
+}

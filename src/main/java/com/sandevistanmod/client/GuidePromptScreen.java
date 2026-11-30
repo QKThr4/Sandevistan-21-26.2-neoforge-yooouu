@@ -44,7 +44,7 @@ public class GuidePromptScreen extends Screen {
         int y = this.height / 2 - 50;
         gg.fill(cx - 160, y - 14, cx + 160, y + 96, 0xE0101410);
         gg.fill(cx - 160, y - 14, cx + 160, y - 12, 0xFF39FF14);
-        gg.centeredText(this.font, Tx.t("guide.ask.title"), cx, y - 4, 0x39FF14);
+        gg.centeredText(this.font, Tx.t("guide.ask.title"), cx, y - 4, 0xFF39FF14);
         int ly = y + 12;
         for (var line : this.font.split(Tx.t("guide.ask.body"), 296)) {
             gg.text(this.font, line, cx - 148, ly, 0xFFFFFFFF, false);

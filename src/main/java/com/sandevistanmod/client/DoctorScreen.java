@@ -454,10 +454,10 @@ public class DoctorScreen extends Screen {
         int h = panelH();
         gg.fill(x0, top, x0 + panelW(), top + h, 0xD0101214);
         gg.fill(x0, top, x0 + panelW(), top + 2, 0xFFFF2040);
-        gg.centeredText(this.font, Tx.t("doc.name"), cx, top + 8, 0xFF5566);
+        gg.centeredText(this.font, Tx.t("doc.name"), cx, top + 8, 0xFFFF5566);
 
         if (mode == MENU) {
-            gg.centeredText(this.font, Tx.t("doc.menu.title"), cx, top + 40, 0xDDDDDD);
+            gg.centeredText(this.font, Tx.t("doc.menu.title"), cx, top + 40, 0xFFDDDDDD);
         } else if (mode == IMPLANTS) {
             drawImplants(gg, cx, top, mouseX, mouseY);
         } else {
@@ -506,36 +506,36 @@ public class DoctorScreen extends Screen {
             if (on) gg.item(shownStack(s), x + 1, y + 1);
         }
         for (int g = 0; g < ImplantLayout.GROUPS.length; g++) {
-            gg.centeredText(this.font, Tx.t(ImplantLayout.GROUPS[g].key()), ImplantLayout.labelX(g, cx), ImplantLayout.labelY(g, top), 0xAAAAAA);
+            gg.centeredText(this.font, Tx.t(ImplantLayout.GROUPS[g].key()), ImplantLayout.labelX(g, cx), ImplantLayout.labelY(g, top), 0xFFAAAAAA);
         }
         boolean preview = pendingCount() > 0;
         int ms = mantisSide(sel);
         if (!preview && ms >= 0 && owned(sel)) {
             int dur = d.mantisDur[ms];
             gg.centeredText(this.font, Tx.t("mantis.dur", dur, SandevistanData.MANTIS_MAX), cx, top + 176,
-                    dur <= 0 ? 0xFF5555 : dur < 250 ? 0xFFAA33 : 0x55FF55);
+                    dur <= 0 ? 0xFFFF5555 : dur < 250 ? 0xFFFFAA33 : 0xFF55FF55);
             if (dur < SandevistanData.MANTIS_MAX) {
-                gg.text(this.font, Tx.t("mantis.cost"), cx - 172, top + 216, 0xAAAAAA);
+                gg.text(this.font, Tx.t("mantis.cost"), cx - 172, top + 216, 0xFFAAAAAA);
                 int ix = cx - 172 + this.font.width(Tx.t("mantis.cost")) + 4;
                 for (ItemStack c : repairCostOf(ms)) {
                     gg.item(c, ix, top + 211);
                     boolean ok = creative() || count(c.getItem()) >= c.getCount();
-                    gg.text(this.font, "x" + c.getCount(), ix + 17, top + 216, ok ? 0x55FF55 : 0xFF5555);
+                    gg.text(this.font, "x" + c.getCount(), ix + 17, top + 216, ok ? 0xFF55FF55 : 0xFFFF5555);
                     ix += 36;
                 }
             }
         } else if (!preview && sel >= 0 && owned(sel)) {
-            gg.centeredText(this.font, Tx.t("screen.implanted"), cx, top + 176, 0x55FF55);
+            gg.centeredText(this.font, Tx.t("screen.implanted"), cx, top + 176, 0xFF55FF55);
         } else if (!preview) {
-            gg.centeredText(this.font, Tx.t("doc.place"), cx, top + 176, 0xDDDDDD);
+            gg.centeredText(this.font, Tx.t("doc.place"), cx, top + 176, 0xFFDDDDDD);
         } else {
-            gg.centeredText(this.font, Tx.t("doc.hurt", SandevistanLogic.IMPLANT_HEARTS), cx, top + 176, 0xFF8888);
+            gg.centeredText(this.font, Tx.t("doc.hurt", SandevistanLogic.IMPLANT_HEARTS), cx, top + 176, 0xFFFF8888);
         }
         // Carga Cibernetica, com quanto vai subir antes de implantar
         float cap = d.capacity();
         float add = pendingLoad();
         gg.centeredText(this.font, add > 0f ? Tx.t("load.preview", Math.round(cap), Math.round(cap + add))
-                : Tx.t("load.title", Math.round(cap)), cx, top + 187, cap + add > d.loadThreshold() ? 0xFFAA33 : 0x88FFAA);
+                : Tx.t("load.title", Math.round(cap)), cx, top + 187, cap + add > d.loadThreshold() ? 0xFFFFAA33 : 0xFF88FFAA);
         ClientOverlay.bar(gg, cx - 100, top + 198, 200, 9, cap / 100f, ClientOverlay.loadColor(cap));
         if (add > 0f) {
             int x1 = cx - 100 + (int) (200 * Math.min(1f, cap / 100f));
@@ -545,7 +545,7 @@ public class DoctorScreen extends Screen {
         if (preview) {
             gg.item(new ItemStack(Items.EMERALD), cx + 42, top + 214);
             boolean ok = creative() || count(Items.EMERALD) >= totalCost();
-            gg.text(this.font, "x" + totalCost(), cx + 62, top + 219, ok ? 0x55FF55 : 0xFF5555);
+            gg.text(this.font, "x" + totalCost(), cx + 62, top + 219, ok ? 0xFF55FF55 : 0xFFFF5555);
         }
         // inventario do jogador: 3 linhas + hotbar
         int ix = invX();
@@ -570,7 +570,7 @@ public class DoctorScreen extends Screen {
     private void drawShop(GuiGraphicsExtractor gg, int cx, int top) {
         int have = count(Items.EMERALD);
         gg.item(new ItemStack(Items.EMERALD), cx - 120, top + 28);
-        gg.text(this.font, Tx.t("doc.shop.have", have), cx - 98, top + 33, 0x55FF55);
+        gg.text(this.font, Tx.t("doc.shop.have", have), cx - 98, top + 33, 0xFF55FF55);
         shopRow(gg, cx, top + 60, new ItemStack(ModRegistries.ESTABILIZADOR.get()), SandevistanLogic.STABILIZER_PRICE);
         shopRow(gg, cx, top + 96, new ItemStack(ModRegistries.IMUNOSSUPRESSOR.get()), SandevistanLogic.IMMUNO_PRICE);
         shopRow(gg, cx, top + 132, new ItemStack(ModRegistries.PILULA.get(), SandevistanLogic.PILL_COUNT), SandevistanLogic.PILL_PRICE);
@@ -580,9 +580,9 @@ public class DoctorScreen extends Screen {
         gg.fill(cx - 124, y - 4, cx + 124, y + 28, 0x60000000);
         gg.item(stack, cx - 118, y + 2);
         gg.itemDecorations(this.font, stack, cx - 118, y + 2);
-        gg.text(this.font, stack.getHoverName(), cx - 96, y + 2, 0xFFFFFF);
+        gg.text(this.font, stack.getHoverName(), cx - 96, y + 2, 0xFFFFFFFF);
         gg.item(new ItemStack(Items.EMERALD), cx - 96, y + 12);
-        gg.text(this.font, "x" + price, cx - 77, y + 17, count(Items.EMERALD) >= price || creative() ? 0x55FF55 : 0xFF5555);
+        gg.text(this.font, "x" + price, cx - 77, y + 17, count(Items.EMERALD) >= price || creative() ? 0xFF55FF55 : 0xFFFF5555);
     }
 
     @Override

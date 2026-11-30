@@ -128,7 +128,7 @@ public class SandevistanScreen extends Screen {
     }
 
     private void drawGuide(GuiGraphicsExtractor gg, int cx, int y0) {
-        gg.centeredText(this.font, Tx.t("guide.title"), cx, y0 + 8, 0x39FF14);
+        gg.centeredText(this.font, Tx.t("guide.title"), cx, y0 + 8, 0xFF39FF14);
         gg.centeredText(this.font, Tx.t("guide." + guidePage + ".t"), cx, y0 + 26, 0xFFFFD060);
         int ly = y0 + 44;
         for (var line : this.font.split(Tx.t("guide." + guidePage + ".b"), 380)) {
@@ -269,7 +269,7 @@ public class SandevistanScreen extends Screen {
             return;
         }
         SandevistanData d = ClientData.DATA;
-        gg.centeredText(this.font, Tx.t("implants.title"), cx, y0 + 7, 0x39FF14);
+        gg.centeredText(this.font, Tx.t("implants.title"), cx, y0 + 7, 0xFF39FF14);
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
@@ -285,13 +285,13 @@ public class SandevistanScreen extends Screen {
             if (on) gg.item(implantStack(s), x + 1, y + 1);
         }
         for (int g = 0; g < ImplantLayout.GROUPS.length; g++) {
-            gg.centeredText(this.font, Tx.t(ImplantLayout.GROUPS[g].key()), ImplantLayout.labelX(g, cx), ImplantLayout.labelY(g, y0), 0xAAAAAA);
+            gg.centeredText(this.font, Tx.t(ImplantLayout.GROUPS[g].key()), ImplantLayout.labelX(g, cx), ImplantLayout.labelY(g, y0), 0xFFAAAAAA);
         }
 
         // Carga Cibernetica
         float cap = d.capacity();
         gg.centeredText(this.font, Tx.t("load.title", Math.round(cap)), cx, y0 + 170,
-                cap > d.loadThreshold() ? 0xFFAA33 : 0x88FFAA);
+                cap > d.loadThreshold() ? 0xFFFFAA33 : 0xFF88FFAA);
         ClientOverlay.bar(gg, cx - 88, y0 + 182, 176, 9, cap / 100f, ClientOverlay.loadColor(cap));
 
         // chips
@@ -305,16 +305,16 @@ public class SandevistanScreen extends Screen {
                 ItemStack st = chipStack(d, i);
                 gg.item(st, x + 1, y + 1);
                 gg.itemDecorations(this.font, st, x + 1, y + 1);
-                gg.text(this.font, st.getHoverName(), x + 24, y + 1, 0xFFFFFF);
+                gg.text(this.font, st.getHoverName(), x + 24, y + 1, 0xFFFFFFFF);
                 if (d.chipLoad[i] > 0f) {
-                    gg.text(this.font, Tx.t("chip.dl", (int) Math.ceil(d.chipLoad[i])), x + 24, y + 10, 0x55DDFF);
+                    gg.text(this.font, Tx.t("chip.dl", (int) Math.ceil(d.chipLoad[i])), x + 24, y + 10, 0xFF55DDFF);
                 } else if (d.chipDmg[i] >= SandevistanData.chipMax(d.chip[i], d.chipTier[i])) {
-                    gg.text(this.font, Tx.t("chip.brokenshort"), x + 24, y + 10, 0xFF5555);
+                    gg.text(this.font, Tx.t("chip.brokenshort"), x + 24, y + 10, 0xFFFF5555);
                 } else {
-                    gg.text(this.font, Tx.t("chip.working"), x + 24, y + 10, 0x55FF55);
+                    gg.text(this.font, Tx.t("chip.working"), x + 24, y + 10, 0xFF55FF55);
                 }
             } else {
-                gg.text(this.font, d.neural ? Tx.t("chip.none") : Tx.t("chip.noneural"), x + 24, y + 5, 0x888888);
+                gg.text(this.font, d.neural ? Tx.t("chip.none") : Tx.t("chip.noneural"), x + 24, y + 5, 0xFF888888);
             }
         }
     }
@@ -322,16 +322,16 @@ public class SandevistanScreen extends Screen {
     /** Aba de energia: o encaixe da bateria e a barra de Energia. */
     private void drawEnergy(GuiGraphicsExtractor gg, int cx, int y0) {
         SandevistanData d = ClientData.DATA;
-        gg.centeredText(this.font, Tx.t("tab.energy.title"), cx, y0 + 10, 0x33CCFF);
+        gg.centeredText(this.font, Tx.t("tab.energy.title"), cx, y0 + 10, 0xFF33CCFF);
         int x = batX();
         int y = batY();
         boolean has = d.batType != 0;
         gg.fill(x - 1, y - 1, x + 19, y + 19, has ? 0xFF33CCFF : 0xFF666666);
         gg.fill(x, y, x + 18, y + 18, 0xFF1A1E22);
         if (has) gg.item(SandevistanLogic.batteryStack(d), x + 1, y + 1);
-        gg.centeredText(this.font, Tx.t("energy.slot"), cx, y + 22, has ? 0xCCCCCC : 0x888888);
+        gg.centeredText(this.font, Tx.t("energy.slot"), cx, y + 22, 0xFF000000 | (has ? 0xFFCCCCCC : 0xFF888888));
         java.util.List<Integer> inv = batteriesInInventory();
-        gg.text(this.font, Tx.t(inv.isEmpty() ? "energy.pick.none" : "energy.pick"), pickX(), y - 11, 0x88AACC, false);
+        gg.text(this.font, Tx.t(inv.isEmpty() ? "energy.pick.none" : "energy.pick"), pickX(), y - 11, 0xFF88AACC, false);
         Minecraft mcp = Minecraft.getInstance();
         for (int k = 0; k < inv.size(); k++) {
             int px = pickX() + k * 20;
@@ -345,9 +345,9 @@ public class SandevistanScreen extends Screen {
         float frac = cap > 0 ? d.batEnergy / (float) cap : 0f;
         ClientOverlay.bar(gg, cx - 88, y + 40, 176, 9, frac, 0xFF33CCFF);
         gg.centeredText(this.font, has ? Tx.t("energy.bar", d.batEnergy, cap, Math.round(frac * 100f)) : Tx.t("energy.nobattery"),
-                cx, y + 53, has ? 0x66DDFF : 0x888888);
-        gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0x888888);
-        gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 100, 0x777777);
+                cx, y + 53, 0xFF000000 | (has ? 0xFF66DDFF : 0xFF888888));
+        gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0xFF888888);
+        gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 100, 0xFF777777);
     }
 
     /** Aba de efeitos: o que cada implante instalado esta causando no corpo do jogador. */
@@ -355,10 +355,10 @@ public class SandevistanScreen extends Screen {
         SandevistanData d = ClientData.DATA;
         int x = cx - 190;
         int y = y0 + 10;
-        gg.centeredText(this.font, Tx.t("tab.effects.title"), cx, y, 0x39FF14);
+        gg.centeredText(this.font, Tx.t("tab.effects.title"), cx, y, 0xFF39FF14);
         y += 16;
         if (!d.hasAny()) {
-            gg.centeredText(this.font, Tx.t("eff.none"), cx, y + 30, 0x999999);
+            gg.centeredText(this.font, Tx.t("eff.none"), cx, y + 30, 0xFF999999);
             return;
         }
         if (d.implanted) {
@@ -427,16 +427,16 @@ public class SandevistanScreen extends Screen {
         }
         y = y0 + 168;
         float cap = d.capacity();
-        gg.text(this.font, Tx.t("load.title", Math.round(cap)), x, y, cap > d.loadThreshold() ? 0xFFAA33 : 0x88FFAA);
+        gg.text(this.font, Tx.t("load.title", Math.round(cap)), x, y, cap > d.loadThreshold() ? 0xFFFFAA33 : 0xFF88FFAA);
         if (d.chipMind() > 0f) {
-            gg.text(this.font, Tx.t("eff.mind", (int) d.chipMind()), x, y + 11, 0x55AAFF);
+            gg.text(this.font, Tx.t("eff.mind", (int) d.chipMind()), x, y + 11, 0xFF55AAFF);
         }
     }
 
     private void effect(GuiGraphicsExtractor gg, int x, int y, Component name, Component desc) {
-        gg.text(this.font, name, x, y, 0x55FF99);
+        gg.text(this.font, name, x, y, 0xFF55FF99);
         int w = this.font.width(name);
-        gg.text(this.font, desc, x + w + (w > 0 ? 6 : 0), y, 0xCCCCCC);
+        gg.text(this.font, desc, x + w + (w > 0 ? 6 : 0), y, 0xFFCCCCCC);
     }
 
     @Override

@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "white": "sandevistan:block/bat_white",
     "yellow": "sandevistan:block/bat_yellow",

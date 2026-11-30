@@ -1,4 +1,6 @@
 {
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
   "textures": {
     "white": "sandevistan:block/bat_white_gui",
     "yellow": "sandevistan:block/bat_yellow_gui",

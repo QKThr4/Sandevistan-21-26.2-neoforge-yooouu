@@ -142,7 +142,7 @@ public final class PsychosisFx {
                 int y = 8 + r.nextInt(Math.max(1, h - 24));
                 int a = 120 + r.nextInt(120);
                 int col = (r.nextBoolean() ? 0xFF2040 : 0x20FFE0) | (a << 24);
-                gg.text(mc.font, s, x, y, col);
+                gg.text(mc.font, s, x, y, 0xFF000000 | (col));
             }
         }
     }
