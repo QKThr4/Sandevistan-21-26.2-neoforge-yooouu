@@ -58,4 +58,3 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '3000']
 }
 
-apply from: 'diag.gradle'
