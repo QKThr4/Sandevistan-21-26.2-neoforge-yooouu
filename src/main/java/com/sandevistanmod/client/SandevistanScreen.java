@@ -347,7 +347,7 @@ public class SandevistanScreen extends Screen {
         gg.centeredText(this.font, has ? Tx.t("energy.bar", d.batEnergy, cap, Math.round(frac * 100f)) : Tx.t("energy.nobattery"),
                 cx, y + 53, 0xFF000000 | (has ? 0xFF66DDFF : 0xFF888888));
         gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0xFF888888);
-        gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 100, 0xFF777777);
+        gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 124, 0xFF777777);
     }
 
     /** Aba de efeitos: o que cada implante instalado esta causando no corpo do jogador. */

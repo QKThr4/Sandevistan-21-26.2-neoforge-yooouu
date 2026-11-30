@@ -1,14 +1,11 @@
 package com.sandevistanmod.client;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.sandevistanmod.SandevistanMod;
-import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -17,7 +14,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
@@ -28,28 +24,11 @@ public final class TridentSkins {
     private TridentSkins() {}
 
     public static final Map<UUID, Integer> KIND = new ConcurrentHashMap<>();
-    private static final Map<Integer, Identifier> CACHE = new ConcurrentHashMap<>();
+    private static final Identifier ACO = Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "textures/entity/trident_aco.png");
+    private static final Identifier CIBER = Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "textures/entity/trident_ciber.png");
 
     private static Identifier tex(int kind) {
-        return CACHE.computeIfAbsent(kind, k -> {
-            try (var in = Minecraft.getInstance().getResourceManager().open(TridentModel.TEXTURE)) {
-                NativeImage img = NativeImage.read(in);
-                for (int x = 0; x < img.getWidth(); x++) {
-                    for (int y = 0; y < img.getHeight(); y++) {
-                        int p = img.getPixel(x, y);
-                        int a = p >>> 24, r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
-                        int lum = (r + g + b) / 3;
-                        int v = k == 1 ? Math.min(255, 200 + lum / 4) : lum / 12;
-                        img.setPixel(x, y, (a << 24) | (v << 16) | (v << 8) | v);
-                    }
-                }
-                Identifier id = Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "dyn/trident_" + k);
-                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "sandevistan_trident_" + k, img));
-                return id;
-            } catch (IOException ex) {
-                return TridentModel.TEXTURE;
-            }
-        });
+        return kind == 1 ? ACO : CIBER;
     }
 
     public static class State extends ThrownTridentRenderState {
