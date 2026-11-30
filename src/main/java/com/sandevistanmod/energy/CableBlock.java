@@ -69,7 +69,7 @@ public class CableBlock extends Block {
     }
 
     /** Liga o braco do cabo a outros cabos, aos blocos de energia do mod e a qualquer bloco que tenha energia (FE), inclusive de outros mods. */
-    private static boolean connects(LevelAccessor level, BlockPos npos, Direction d, BlockState n) {
+    private static boolean connects(net.minecraft.world.level.LevelReader level, BlockPos npos, Direction d, BlockState n) {
         if (n.getBlock() instanceof CableBlock || n.getBlock() instanceof EnergyBlock || n.getBlock() instanceof StorageBatteryBlock) return true;
         return level instanceof Level l && l.getCapability(Capabilities.Energy.BLOCK, npos, d.getOpposite()) != null;
     }
@@ -95,7 +95,7 @@ public class CableBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos npos) {
+    protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction dir, BlockPos npos, BlockState neighbor, net.minecraft.util.RandomSource rnd) {
         return state.setValue(prop(dir), connects(level, npos, dir, neighbor));
     }
 

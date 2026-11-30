@@ -289,7 +289,7 @@ public final class ExtLogic {
                 return;
             }
             d.laserCharge = SandevistanData.LASER_CHARGE[d.extTier(SandevistanData.EXT_EYE) - 1];
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT.value(), SoundSource.PLAYERS, 0.8f, 1.6f);
+            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.6f);
         }
     }
 

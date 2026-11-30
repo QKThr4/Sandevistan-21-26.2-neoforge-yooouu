@@ -74,7 +74,7 @@ public final class ClientOverlay {
     /** HUD: tres blocos independentes (Mente, ciberpsicose e avisos), cada um na posicao escolhida no editor. */
     public static void renderHud(GuiGraphicsExtractor gg, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
         SandevistanData d = ClientData.DATA;
         if (!d.hasAny() && d.psy <= 0f && d.ins <= 0f && d.batType == 0) return;
         int sw = gg.guiWidth();

@@ -33,7 +33,7 @@ public final class Quests {
                 case ROBOT -> Tx.t("quest.obj.robot", target);
                 case ENTITY -> Tx.t("quest.obj.kill", target, entity.getDescription());
                 case ACTIVE -> Tx.t("quest.obj.active", Math.max(1, target / 60));
-                case ITEM -> Tx.t("quest.obj.item", target, item.get().getDescription());
+                case ITEM -> Tx.t("quest.obj.item", target, com.sandevistanmod.data.Tx.name(item.get()));
             };
         }
 

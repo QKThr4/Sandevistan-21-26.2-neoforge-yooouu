@@ -42,7 +42,7 @@ public class QuestScreen extends Screen {
         accept = addRenderableWidget(Button.builder(Tx.t("quest.btn.accept"), b -> send(0)).bounds(cx - 120, top + 226, 110, 20).build());
         deliver = addRenderableWidget(Button.builder(Tx.t("quest.btn.deliver"), b -> send(1)).bounds(cx - 120, top + 226, 110, 20).build());
         complete = addRenderableWidget(Button.builder(Tx.t("quest.btn.complete"), b -> send(2)).bounds(cx + 2, top + 226, 118, 20).build());
-        addRenderableWidget(Button.builder(Tx.t("doc.btn.back"), b -> Minecraft.getInstance().setScreen(new DoctorScreen()))
+        addRenderableWidget(Button.builder(Tx.t("doc.btn.back"), b -> Minecraft.getInstance().gui.setScreen(new DoctorScreen()))
                 .bounds(px() + 6, top + 6, 50, 16).build());
         refresh();
     }
@@ -95,7 +95,7 @@ public class QuestScreen extends Screen {
             return;
         }
         gg.centeredText(this.font, Tx.t("quest.name." + q.tier()), cx, top + 40, 0xFFFFFF);
-        gg.wordWrap(this.font, Tx.t("quest.desc." + q.tier()), x0 + 10, top + 54, 250, 0xAAAAAA);
+        gg.textWithWordWrap(this.font, Tx.t("quest.desc." + q.tier()), x0 + 10, top + 54, 250, 0xAAAAAA);
         int y = top + 86;
         for (int i = 0; i < q.objs().size(); i++) {
             Quests.Obj o = q.objs().get(i);

@@ -172,7 +172,7 @@ public final class ModEvents {
     @SubscribeEvent
     public static void extraKnockback(LivingDamageEvent.Post e) {
         if (!(e.getSource().getEntity() instanceof ServerPlayer sp) || e.getEntity() == sp
-                || !SandevistanData.get(sp).active || e.getNewDamage() <= 0f) {
+                || !SandevistanData.get(sp).active || e.getInflictedDamage() <= 0f) {
             return;
         }
         net.minecraft.world.entity.LivingEntity v = e.getEntity();

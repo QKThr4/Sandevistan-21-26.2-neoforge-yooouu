@@ -295,7 +295,7 @@ public final class BenchRecipes {
         out.add(r(ModRegistries.MOD_CONGELANTE.get(0).get(), 1, chip, cap, i(ModRegistries.LINGOTE_ACO, 2), i(Items.BLUE_ICE, 2), i(Items.SNOW_BLOCK, 4)));
         out.add(r(ModRegistries.MOD_VENENOSO.get(0).get(), 1, chip, cap, i(ModRegistries.LINGOTE_ACO, 2), i(Items.SPIDER_EYE, 4), i(Items.FERMENTED_SPIDER_EYE, 2)));
         out.add(r(ModRegistries.MOD_WITHER.get(0).get(), 1, chip, cap, i(ModRegistries.LINGOTE_ACO, 2), i(Items.WITHER_ROSE, 2), i(Items.SOUL_SAND, 4)));
-        out.add(r(ModRegistries.MOD_TROVAO.get(0).get(), 1, chip, cap, i(ModRegistries.LINGOTE_ACO, 2), i(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lightning_rod")), 2), i(Items.COPPER_BLOCK, 1)));
+        out.add(r(ModRegistries.MOD_TROVAO.get(0).get(), 1, chip, cap, i(ModRegistries.LINGOTE_ACO, 2), i(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lightning_rod")), 2), i(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("copper_block")), 1)));
         Req[][] up2 = {{i(Items.REDSTONE_BLOCK, 1)}, {i(Items.DIAMOND, 2)}, {i(Items.AMETHYST_SHARD, 4)}, {i(Items.EMERALD, 4)},
                 {i(Items.OBSIDIAN, 2), i(Items.DIAMOND, 1)}, {i(Items.BLUE_ICE, 4), i(Items.DIAMOND, 1)}, {i(Items.FERMENTED_SPIDER_EYE, 4), i(Items.DIAMOND, 1)},
                 {i(Items.SOUL_SAND, 8), i(Items.DIAMOND, 1)}, {i(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lightning_rod")), 2), i(Items.DIAMOND, 1)}};

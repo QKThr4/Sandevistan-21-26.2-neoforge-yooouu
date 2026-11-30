@@ -81,12 +81,12 @@ public final class RobotRenderers {
         e.registerEntityRenderer(ModRegistries.ROBO_SEGURANCA.get(), ctx -> new HumanoidMobRenderer<RoboSecurity, HumanoidRenderState, HumanoidModel<HumanoidRenderState>>(
                 ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER)), 0.7f) {
             @Override
-            public net.minecraft.client.renderer.entity.state.SkeletonRenderState createRenderState() {
-                return new net.minecraft.client.renderer.entity.state.SkeletonRenderState();
+            public HumanoidRenderState createRenderState() {
+                return new HumanoidRenderState();
             }
 
             @Override
-            public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.SkeletonRenderState s) {
+            public Identifier getTextureLocation(HumanoidRenderState s) {
                 return tex("robo_seguranca");
             }
 

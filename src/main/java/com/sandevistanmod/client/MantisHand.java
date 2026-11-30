@@ -20,14 +20,14 @@ public final class MantisHand {
 
     @SubscribeEvent
     public static void arm(RenderArmEvent e) {
-        AbstractClientPlayer p = e.getPlayer();
+        if (!(e.getAvatar() instanceof AbstractClientPlayer p)) return;
         boolean right = e.getArm() == HumanoidArm.RIGHT;
         if (!ClientState.bit(p.getUUID(), right ? 25 : 26)) return;
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
         // mesma origem do braco no modelo do jogador
         ps.translate((right ? -5f : 5f) / 16f, 2f / 16f, 0f);
-        GearLayer.mantisModel(ps, e.getSubmitNodeCollector(), e.getPackedLight(), right,
+        GearLayer.mantisModel(ps, e.getSubmitNodeCollector(), e.getLightCoords(), right,
                 p.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM);
         ps.popPose();
     }

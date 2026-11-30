@@ -27,7 +27,7 @@ public final class ClientNet {
     }
 
     public static void openDoctor() {
-        Minecraft.getInstance().setScreen(new com.sandevistanmod.client.DoctorScreen());
+        Minecraft.getInstance().gui.setScreen(new com.sandevistanmod.client.DoctorScreen());
     }
 
     public static void handleSync(SyncPayload payload) {

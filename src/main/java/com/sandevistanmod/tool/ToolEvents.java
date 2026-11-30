@@ -53,7 +53,7 @@ public final class ToolEvents {
             ItemStack out = ToolMods.modItem(new ToolMods.Mod(ToolMods.ENCH_CODE, key.get().identifier().toString(), en.getLevel(h)));
             if (out.isEmpty()) continue;
             e.setOutput(out);
-            e.setCost(Math.max(1, en.getLevel(h)));
+            e.setXpCost(Math.max(1, en.getLevel(h)));
             e.setMaterialCost(1);
             return;
         }
@@ -79,7 +79,7 @@ public final class ToolEvents {
         if (is(w, ModRegistries.FERRAMENTAS_ACO, 5) || is(w, ModRegistries.FERRAMENTAS_ACO, 6)) mult = 1.10;
         else if (is(w, ModRegistries.FERRAMENTAS_CIBER, 5) || is(w, ModRegistries.FERRAMENTAS_CIBER, 6)) mult = 1.20;
         if (w.getItem() instanceof net.minecraft.world.item.CrossbowItem) mult *= 1.0 + 0.1 * ToolMods.power(w, ToolMods.DAMAGE);
-        if (mult != 1.0) a.setBaseDamage(a.getBaseDamage() * mult);
+        if (mult != 1.0) a.setBaseDamage(2.0 * mult);
     }
 
     /** Modulo de Velocidade no arco: carrega mais rapido. */

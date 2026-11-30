@@ -50,7 +50,7 @@ public class SandevistanScreen extends Screen {
     protected void init() {
         if (!ClientData.DATA.guideSeen && !asked) {
             asked = true;
-            Minecraft.getInstance().setScreen(new GuidePromptScreen(this));
+            Minecraft.getInstance().gui.setScreen(new GuidePromptScreen(this));
             return;
         }
         page0.clear();
@@ -69,11 +69,11 @@ public class SandevistanScreen extends Screen {
         nextPage = addRenderableWidget(Button.builder(Component.literal(">"), b -> guidePage = (guidePage + 1) % GUIDE_PAGES)
                 .bounds(cx() + 174, y + 178, 22, 18).build());
         bx = cx() - 176;
-        armBtn = addRenderableWidget(Button.builder(Tx.t("btn.visibility"), b -> Minecraft.getInstance().setScreen(new VisibilityScreen(this)))
+        armBtn = addRenderableWidget(Button.builder(Tx.t("btn.visibility"), b -> Minecraft.getInstance().gui.setScreen(new VisibilityScreen(this)))
                 .bounds(bx, y + 222, 86, 20).build());
         page0.add(armBtn);
         page0.add(addRenderableWidget(Button.builder(Tx.t("btn.layout"),
-                        b -> Minecraft.getInstance().setScreen(new HudLayoutScreen(this)))
+                        b -> Minecraft.getInstance().gui.setScreen(new HudLayoutScreen(this)))
                 .bounds(bx + 88, y + 222, 86, 20).build()));
         page0.add(addRenderableWidget(Button.builder(musicLabel(), b -> {
                     ClientLayout.nextMusic();
@@ -273,8 +273,8 @@ public class SandevistanScreen extends Screen {
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(gg, cx - 45, y0 + 20, cx + 45, y0 + 98, 31,
-                    0.0625f, mouseX, mouseY, mc.player);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(gg, cx - 45, y0 + 20, cx + 45, y0 + 98, 31,
+                    0.0625f, (float) mouseX, (float) mouseY, mc.player);
         }
         for (int s = 0; s < ImplantLayout.TOTAL; s++) {
             int x = ImplantLayout.x(s, cx);
@@ -346,7 +346,7 @@ public class SandevistanScreen extends Screen {
         ClientOverlay.bar(gg, cx - 88, y + 40, 176, 9, frac, 0xFF33CCFF);
         gg.centeredText(this.font, has ? Tx.t("energy.bar", d.batEnergy, cap, Math.round(frac * 100f)) : Tx.t("energy.nobattery"),
                 cx, y + 53, has ? 0x66DDFF : 0x888888);
-        gg.wordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0x888888);
+        gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0x888888);
         gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 100, 0x777777);
     }
 
@@ -363,7 +363,7 @@ public class SandevistanScreen extends Screen {
         }
         if (d.implanted) {
             var v = d.variant();
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant)),
                     Tx.t("eff.sandevistan", v.slow, (int) v.seconds, Math.round(v.dodge * 100f)));
             y += 11;
             if (d.variant == 3) {
@@ -378,13 +378,13 @@ public class SandevistanScreen extends Screen {
             double dmg = (d.armR ? SandevistanData.at(SandevistanData.ARM_DAMAGE, d.tierOf(SandevistanData.SLOT_ARM_R)) : 0.0)
                     + (d.armL ? SandevistanData.at(SandevistanData.ARM_DAMAGE, d.tierOf(SandevistanData.SLOT_ARM_L)) : 0.0);
             int top = Math.max(d.armR ? d.tierOf(SandevistanData.SLOT_ARM_R) : 1, d.armL ? d.tierOf(SandevistanData.SLOT_ARM_L) : 1);
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_ARM_R, 0, top).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_ARM_R, 0, top)),
                     Tx.t("eff.arm", d.arms(), SandevistanData.num(dmg)));
             y += 11;
         }
         if (d.heart) {
             int t = d.tierOf(SandevistanData.SLOT_HEART);
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_HEART, 0, t).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_HEART, 0, t)),
                     Tx.t("eff.heart", SandevistanData.statArgs(SandevistanData.SLOT_HEART, t)));
             y += 11;
         }
@@ -394,24 +394,24 @@ public class SandevistanScreen extends Screen {
             double sp = (d.legR ? SandevistanData.at(SandevistanData.LEG_SPEED, tr) : 0.0) + (d.legL ? SandevistanData.at(SandevistanData.LEG_SPEED, tl) : 0.0);
             double fl = (d.legR ? SandevistanData.at(SandevistanData.LEG_FALL, tr) : 0.0) + (d.legL ? SandevistanData.at(SandevistanData.LEG_FALL, tl) : 0.0);
             int top = Math.max(d.legR ? tr : 1, d.legL ? tl : 1);
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_LEG_R, 0, top).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_LEG_R, 0, top)),
                     Tx.t("eff.leg", d.legs(), SandevistanData.pct(sp), SandevistanData.pct(fl)));
             y += 11;
         }
         if (d.bone) {
             int t = d.tierOf(SandevistanData.SLOT_BONE);
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_BONE, 0, t).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_BONE, 0, t)),
                     Tx.t("eff.bone", SandevistanData.statArgs(SandevistanData.SLOT_BONE, t)));
             y += 11;
         }
         if (d.nerve) {
             int t = d.tierOf(SandevistanData.SLOT_NERVE);
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_NERVE, 0, t).getDescription(),
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_NERVE, 0, t)),
                     Tx.t("eff.nerve", SandevistanData.statArgs(SandevistanData.SLOT_NERVE, t)));
             y += 11;
         }
         if (d.neural) {
-            effect(gg, x, y, SandevistanLogic.implantItem(SandevistanData.SLOT_NEURAL, 0).getDescription(), Tx.t("eff.neural"));
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_NEURAL, 0)), Tx.t("eff.neural"));
             y += 11;
         }
         for (int i = 0; i < 2; i++) {

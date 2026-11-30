@@ -78,7 +78,7 @@ public final class ModTools {
         @Override
         public AbstractArrow createArrow(Level level, ItemStack ammo, LivingEntity shooter, ItemStack weapon) {
             AbstractArrow a = super.createArrow(level, ammo, shooter, weapon);
-            a.setBaseDamage(a.getBaseDamage() * 1.25);
+            a.setBaseDamage(2.0 * 1.25);
             try {
                 java.lang.reflect.Method m = AbstractArrow.class.getDeclaredMethod("setPierceLevel", byte.class);
                 m.setAccessible(true);

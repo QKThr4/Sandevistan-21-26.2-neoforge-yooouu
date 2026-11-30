@@ -2,7 +2,7 @@
 tasks.named('compileJava') {
     doFirst {
       try {
-        def names = ['Zombie','Villager','VillagerProfession','ThrowableItemProjectile','PlayerModel','PlayerSkin','Skeleton','Creeper','AbstractSkeleton','SkeletonModel','HumanoidModel','ZombieRenderer','CreeperRenderer','HumanoidMobRenderer','MobRenderer','ThrownTridentRenderer','TridentRenderer','ThrownTrident','AbstractArrow','TieredItem','LightningBolt','AvatarRenderer','AvatarRenderState','HumanoidRenderState','SkeletonRenderState','ZombieRenderState','CreeperRenderState','LivingEntityRenderState','BreakEvent','ShapeRenderer','CompareOp','DepthTestFunction','RenderPipelines','RenderTypes','RenderType','RenderSetup','SpecialModelRenderer','ModelLayers','PlayerModelType','Camera','ClientPacketDistributor','PacketDistributor','EventBusSubscriber','Monster','SubmitNodeCollector','RenderLayer','RenderLayerParent','LevelRenderState','InventoryScreen','LayerDefinition','DamageSource','LivingDamageEvent','LivingIncomingDamageEvent','EquipmentSlot','EntitySpawnReason','ItemCooldowns','LightCoordsUtil','OverlayTexture','Items','EntityType','EntityTypeTags','Level','Entity','ServerPlayer','Player','Minecraft','Options','Gui','EditBox','Screen','AbstractContainerScreen','GuiGraphicsExtractor','ClientInput','Input','Mob','AnvilUpdateEvent','AnvilScreen','ProjectileUtil','Projectile','SpawnPlacements','RegisterSpawnPlacementsEvent','EntityAttributeCreationEvent','RegisterRenderers','EntityRenderersEvent','RenderArmEvent','RenderPlayerEvent','SubmitCustomGeometryEvent','VillagerType','VillagerData','PoiType','Item','DeferredRegister','KeyMapping','KeyEvent','MouseButtonEvent','ItemStack','EntityRenderer','Item$Properties','EntityType$Builder','LivingDamageEvent$Pre','LivingDamageEvent$Post','EntityRenderersEvent$RegisterRenderers','EntityRenderersEvent$AddLayers','RenderPlayerEvent$Post','AbstractContainerMenu','Inventory','ClientLevel','LocalPlayer','AbstractClientPlayer','GameRenderer','Blaze3d','RenderSystem','Window','VertexConsumer','PoseStack','Quaternionf','PoseStack$Pose','ThrownTridentRenderer','OrderedSubmitNodeCollector','ItemStackTemplate','PlayerTeam','TeamColor','Scoreboard']
+        def names = ['Zombie','Villager','VillagerProfession','ThrowableItemProjectile','PlayerModel','PlayerSkin','Skeleton','Creeper','AbstractSkeleton','SkeletonModel','HumanoidModel','ZombieRenderer','CreeperRenderer','HumanoidMobRenderer','MobRenderer','ThrownTridentRenderer','TridentRenderer','ThrownTrident','AbstractArrow','TieredItem','LightningBolt','AvatarRenderer','AvatarRenderState','HumanoidRenderState','SkeletonRenderState','ZombieRenderState','CreeperRenderState','LivingEntityRenderState','BreakEvent','ShapeRenderer','CompareOp','DepthTestFunction','RenderPipelines','RenderTypes','RenderType','RenderSetup','SpecialModelRenderer','ModelLayers','PlayerModelType','Camera','ClientPacketDistributor','PacketDistributor','EventBusSubscriber','Monster','SubmitNodeCollector','RenderLayer','RenderLayerParent','LevelRenderState','InventoryScreen','LayerDefinition','DamageSource','LivingDamageEvent','LivingIncomingDamageEvent','EquipmentSlot','EntitySpawnReason','ItemCooldowns','LightCoordsUtil','OverlayTexture','Items','EntityType','EntityTypeTags','Level','Entity','ServerPlayer','Player','Minecraft','Options','Gui','EditBox','Screen','AbstractContainerScreen','GuiGraphicsExtractor','ClientInput','Input','Mob','AnvilUpdateEvent','AnvilScreen','ProjectileUtil','Projectile','SpawnPlacements','RegisterSpawnPlacementsEvent','EntityAttributeCreationEvent','RegisterRenderers','EntityRenderersEvent','RenderArmEvent','RenderPlayerEvent','SubmitCustomGeometryEvent','VillagerType','VillagerData','PoiType','Item','DeferredRegister','KeyMapping','KeyEvent','MouseButtonEvent','ItemStack','EntityRenderer','Item$Properties','EntityType$Builder','LivingDamageEvent$Pre','LivingDamageEvent$Post','EntityRenderersEvent$RegisterRenderers','EntityRenderersEvent$AddLayers','RenderPlayerEvent$Post','AbstractContainerMenu','Inventory','ClientLevel','LocalPlayer','AbstractClientPlayer','GameRenderer','Blaze3d','RenderSystem','Window','VertexConsumer','PoseStack','Quaternionf','PoseStack$Pose','ThrownTridentRenderer','OrderedSubmitNodeCollector','BreakBlockEvent','EntityTypes','TeamColor','PlayerTeam','LivingEntity','BlockBehaviour','FlyingPathNavigation','PathNavigation','RenderLivingEvent','VillagerData','Villager','Entity','Item']
         def want = names as Set
         def found = [:].withDefault { [] }
         def finds = []
@@ -13,7 +13,7 @@ tasks.named('compileJava') {
                     def n = e.name
                     if (!n.endsWith('.class') || !n.startsWith('net/minecraft') && !n.startsWith('com/mojang') && !n.startsWith('net/neoforged')) return
                     def simple = n.substring(n.lastIndexOf('/') + 1, n.length() - 6)
-                    if (simple =~ /(BreakEvent|BreakBlock|BlockEvent|Gizmo|ShapeRender|LineRender|OrderedSubmit|BlockBreak)/) finds << n.substring(0, n.length() - 6).replace('/', '.')
+                    if (simple =~ /(^BreakBlockEvent$|^EntityTypes$|^RenderSetup|^TeamColor$|^RenderLivingEvent$|^FlyingPathNavigation$|^PathNavigation$|^BlockBehaviour$)/) finds << n.substring(0, n.length() - 6).replace('/', '.')
                     if (want.contains(simple)) found[simple] << n.substring(0, n.length() - 6).replace('/', '.')
                 }
             }
@@ -23,46 +23,32 @@ tasks.named('compileJava') {
         names.each { println "DIAG ${it} => ${found[it].join(' , ')}" }
         // membros
         def specs = [
-            ['Minecraft', 'screen|Screen|options|gui|getMainCamera|gameRenderer|getEntityRenderDispatcher|getEntityModels|getDeltaTracker|font'],
-            ['Options', 'hideGui|keyJump|keyShift|keyUse'],
-            ['Gui', 'Screen|hide|Overlay'],
-            ['Player', 'Message|Overlay|getInventory'],
-            ['Level', 'isDay|isBright|isDarkOutside|getRandom|playSound|explode|isClientSide'],
-            ['ClientInput', 'moveVector|keyPresses'],
-            ['AbstractArrow', 'Damage'],
-            ['EditBox', 'keyPressed'],
-            ['AbstractContainerScreen', 'AbstractContainerScreen\\(|imageWidth'],
-            ['SubmitNodeCollector', 'submit'],
-            ['OrderedSubmitNodeCollector', 'submitModel\\(|submitCustomGeometry'],
-            ['ItemStackTemplate', 'create|Item|stack'],
-            ['PlayerTeam', 'Color|color'],
-            ['VertexConsumer', 'LineWidth|setNormal|addVertex|setColor'],
-            ['ClientInput', 'move|Move'],
-            ['SpecialModelRenderer', 'submit|getExtents|extractArgument|Unbaked|BakingContext'],
-            ['EntityRenderer', 'getCameraOrPos|createRenderState|extractRenderState|submit'],
-            ['GuiGraphicsExtractor', 'wordWrap|WordWrap|entity|Entity|blit\\(|text\\(|textWithWordWrap'],
-            ['InventoryScreen', 'Entity|entity'],
-            ['ItemStack', 'CraftingRemainder|getCraftingRemainingItem'],
-            ['Item', 'getCraftingRemainder|getDescription|getName\\('],
-            ['ItemCooldowns', 'addCooldown'],
-            ['Item$Properties', 'craftRemainder|spawnEgg|repairable|enchantable|durability'],
-            ['EntityType', 'LIGHTNING|TRIDENT|WARDEN|WITHER|ELDER|\\bis\\('],
-            ['EntityType$Builder', 'of\\('],
-            ['SpawnPlacements', 'register|checkSpawn'],
-            ['RegisterSpawnPlacementsEvent', 'register'],
-            ['LivingIncomingDamageEvent', 'Damage'],
-            ['LivingDamageEvent$Pre', 'Damage'],
+            ['Minecraft', 'amera|Screen|screen'],
+            ['GameRenderer', 'amera'],
+            ['Camera', 'osition|getEntity'],
+            ['Options', 'ide|Hide'],
+            ['Gui', 'ide|Hide'],
+            ['RenderTypes', 'entity|eyes|cutout|translucent|lines'],
+            ['RenderSystem', 'lend|Depth|depth'],
+            ['RenderSetup', 'uilder|ipeline|exture'],
+            ['EntityTypes', 'LIGHTNING|TRIDENT|WARDEN|WITHER|ELDER|ZOMBIE'],
+            ['VillagerProfession', '.'],
+            ['Villager', 'rofession|VillagerData'],
+            ['VillagerData', '.'],
+            ['PathNavigation', 'Door'],
+            ['FlyingPathNavigation', 'Door|Float'],
+            ['RenderPlayerEvent', '.'],
+            ['RenderPlayerEvent$Post', '.'],
+            ['RenderLivingEvent', '.'],
+            ['AbstractArrow', 'ierce|amage'],
+            ['LivingEntity', 'causeFallDamage'],
+            ['Entity', 'causeFallDamage|isAlliedTo'],
+            ['BlockBehaviour', 'updateShape'],
+            ['BreakBlockEvent', '.'],
+            ['TeamColor', '.'],
+            ['PlayerTeam', 'Color'],
+            ['Item', 'getDescription|getName'],
             ['LivingDamageEvent$Post', 'Damage'],
-            ['AnvilUpdateEvent', 'Cost'],
-            ['EntityRenderersEvent$RegisterRenderers', 'registerEntityRenderer'],
-            ['EntityRenderersEvent$AddLayers', 'get|Skin|Renderer'],
-            ['RenderArmEvent', 'get'],
-            ['RenderPlayerEvent', 'get'],
-            ['RenderPlayerEvent$Post', 'get'],
-            ['ProjectileUtil', 'getEntityHitResult'],
-            ['PlayerSkin', 'model|texture|body'],
-            ['PlayerModelType', 'SLIM|WIDE'],
-            ['KeyMapping', 'matches|KeyMapping\\(|Category'],
         ]
         def cp = sourceSets.main.compileClasspath.asPath
         specs.each { s ->

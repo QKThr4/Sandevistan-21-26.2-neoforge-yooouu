@@ -51,7 +51,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void playerLayers(EntityRenderersEvent.AddLayers e) {
         for (var skin : e.getSkins()) {
-            var renderer = e.getSkin(skin);
+            var renderer = e.getPlayerRenderer(skin);
             if (renderer instanceof AvatarRenderer<?> pr0) {
                 @SuppressWarnings("unchecked")
                 var pr = (AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer>) pr0;

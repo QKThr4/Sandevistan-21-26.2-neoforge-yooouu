@@ -15,4 +15,8 @@ public final class Tx {
     public static MutableComponent t(ChatFormatting color, String key, Object... args) {
         return Component.translatable("sandevistan." + key, args).withStyle(color);
     }
+
+    public static net.minecraft.network.chat.Component name(net.minecraft.world.item.Item item) {
+        return item.getName(item.getDefaultInstance());
+    }
 }

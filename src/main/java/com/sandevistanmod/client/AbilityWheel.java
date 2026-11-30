@@ -82,7 +82,7 @@ public final class AbilityWheel {
 
     public static boolean holding() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.screen == null && ModKeys.SELECT.isDown() && !list().isEmpty();
+        return mc.player != null && mc.gui.screen() == null && ModKeys.SELECT.isDown() && !list().isEmpty();
     }
 
     private static int clampSel(int n) {
@@ -103,11 +103,11 @@ public final class AbilityWheel {
     public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         while (ModKeys.SELECT.consumeClick()) {
-            if (mc.screen == null) showUntil = System.currentTimeMillis() + 2500L;
+            if (mc.gui.screen() == null) showUntil = System.currentTimeMillis() + 2500L;
         }
         while (ModKeys.USE.consumeClick()) {
             List<Ability> l = list();
-            if (mc.screen != null || mc.player == null || l.isEmpty()) continue;
+            if (mc.gui.screen() != null || mc.player == null || l.isEmpty()) continue;
             l.get(clampSel(l.size())).use().run();
             showUntil = System.currentTimeMillis() + 2500L;
         }
@@ -115,7 +115,7 @@ public final class AbilityWheel {
 
     public static void render(GuiGraphicsExtractor gg, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
         List<Ability> l = list();
         if (l.isEmpty() || !(holding() || System.currentTimeMillis() < showUntil)) return;
         drawBar(gg, l, clampSel(l.size()), mc.font);

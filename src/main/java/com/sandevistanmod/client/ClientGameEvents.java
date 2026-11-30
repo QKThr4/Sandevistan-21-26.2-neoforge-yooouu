@@ -82,16 +82,16 @@ public final class ClientGameEvents {
         }
         wasActive = on;
         while (ModKeys.SCREEN.consumeClick()) {
-            if (mc.screen == null) mc.setScreen(new SandevistanScreen());
+            if (mc.gui.screen() == null) mc.gui.setScreen(new SandevistanScreen());
         }
         while (ModKeys.TOGGLE.consumeClick()) {
             ClientPacketDistributor.sendToServer(new ActionPayload(0));
         }
         while (ModKeys.EYE.consumeClick()) {
-            if (mc.screen == null && ClientData.DATA.eye() > 1) ClientPacketDistributor.sendToServer(new ActionPayload(21));
+            if (mc.gui.screen() == null && ClientData.DATA.eye() > 1) ClientPacketDistributor.sendToServer(new ActionPayload(21));
         }
         while (ModKeys.XRAY.consumeClick()) {
-            if (mc.screen == null && ClientData.DATA.extTier(SandevistanData.EXT_XRAY) != 0) ClientPacketDistributor.sendToServer(new ActionPayload(20));
+            if (mc.gui.screen() == null && ClientData.DATA.extTier(SandevistanData.EXT_XRAY) != 0) ClientPacketDistributor.sendToServer(new ActionPayload(20));
         }
     }
 

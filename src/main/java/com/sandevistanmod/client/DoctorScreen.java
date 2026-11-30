@@ -209,7 +209,7 @@ public class DoctorScreen extends Screen {
             addRenderableWidget(Button.builder(Tx.t("doc.menu.implants"), b -> setMode(IMPLANTS))
                     .bounds(cx - 80, top + 98, 160, 22).build());
             addRenderableWidget(Button.builder(Tx.t("doc.menu.quests"), b ->
-                            Minecraft.getInstance().setScreen(new QuestScreen()))
+                            Minecraft.getInstance().gui.setScreen(new QuestScreen()))
                     .bounds(cx - 80, top + 126, 160, 22).build());
             addRenderableWidget(Button.builder(Tx.t("btn.close"), b -> onClose())
                     .bounds(cx - 80, top + 160, 160, 20).build());
@@ -491,8 +491,8 @@ public class DoctorScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         // o proprio jogador (o mesmo modelo do inventario)
         if (mc.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(gg, cx - 40, top + 20, cx + 40, top + 98, 31, 0.0625f,
-                    mouseX, mouseY, mc.player);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(gg, cx - 40, top + 20, cx + 40, top + 98, 31, 0.0625f,
+                    (float) mouseX, (float) mouseY, mc.player);
         }
         int hover = carrying ? slotAt(mouseX, mouseY) : -1;
         for (int s = 0; s < TOTAL; s++) {

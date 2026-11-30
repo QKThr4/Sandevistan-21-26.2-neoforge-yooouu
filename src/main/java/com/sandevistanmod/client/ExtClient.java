@@ -40,7 +40,7 @@ public final class ExtClient {
 
     private static boolean zooming() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen != null || ClientData.DATA.eye() != 1) {
+        if (mc.gui.screen() != null || ClientData.DATA.eye() != 1) {
             zoomToggle = false;
             return false;
         }

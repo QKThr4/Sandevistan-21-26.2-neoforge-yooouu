@@ -184,7 +184,7 @@ public final class LowMindFx {
 
     public static void render(GuiGraphicsExtractor gg, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
         int t = ClientData.DATA.lowTier();
         if (t == 0) return;
         int w = gg.guiWidth();

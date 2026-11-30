@@ -112,7 +112,7 @@ public final class PsychosisFx {
     /** Camada por cima de tudo: aviso de perigo piscando e mensagens de erro da interface cibernetica. */
     public static void renderHud(GuiGraphicsExtractor gg, DeltaTracker dt) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
         SandevistanData d = ClientData.DATA;
         if (!sick(d) || d.psy <= 50f) return;
         int w = gg.guiWidth();
