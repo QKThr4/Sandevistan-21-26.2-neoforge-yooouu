@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -66,27 +66,27 @@ public final class RobotRenderers {
                 return tex("robo_creeper");
             }
         });
-        e.registerEntityRenderer(ModRegistries.ROBO_ESQUELETO.get(), ctx -> new HumanoidMobRenderer<RoboSkeleton, HumanoidRenderState, SkeletonModel<HumanoidRenderState>>(
-                ctx, new SkeletonModel<>(ctx.bakeLayer(ModelLayers.SKELETON)), 0.5f) {
+        e.registerEntityRenderer(ModRegistries.ROBO_ESQUELETO.get(), ctx -> new HumanoidMobRenderer<RoboSkeleton, net.minecraft.client.renderer.entity.state.SkeletonRenderState, SkeletonModel<net.minecraft.client.renderer.entity.state.SkeletonRenderState>>(
+                ctx, new SkeletonModel<net.minecraft.client.renderer.entity.state.SkeletonRenderState>(ctx.bakeLayer(ModelLayers.SKELETON)), 0.5f) {
             @Override
-            public HumanoidRenderState createRenderState() {
-                return new HumanoidRenderState();
+            public net.minecraft.client.renderer.entity.state.SkeletonRenderState createRenderState() {
+                return new net.minecraft.client.renderer.entity.state.SkeletonRenderState();
             }
 
             @Override
-            public Identifier getTextureLocation(HumanoidRenderState s) {
+            public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.SkeletonRenderState s) {
                 return tex("robo_esqueleto");
             }
         });
         e.registerEntityRenderer(ModRegistries.ROBO_SEGURANCA.get(), ctx -> new HumanoidMobRenderer<RoboSecurity, HumanoidRenderState, HumanoidModel<HumanoidRenderState>>(
                 ctx, new HumanoidModel<>(ctx.bakeLayer(ModelLayers.PLAYER)), 0.7f) {
             @Override
-            public HumanoidRenderState createRenderState() {
-                return new HumanoidRenderState();
+            public net.minecraft.client.renderer.entity.state.SkeletonRenderState createRenderState() {
+                return new net.minecraft.client.renderer.entity.state.SkeletonRenderState();
             }
 
             @Override
-            public Identifier getTextureLocation(HumanoidRenderState s) {
+            public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.SkeletonRenderState s) {
                 return tex("robo_seguranca");
             }
 

@@ -320,14 +320,14 @@ public final class ExtLogic {
         Vec3 end = bh.getType() == HitResult.Type.MISS ? far : bh.getLocation();
         AABB box = p.getBoundingBox().expandTowards(dir.scale(32.0)).inflate(1.0);
         EntityHitResult eh = ProjectileUtil.getEntityHitResult(level, p, start, end, box,
-                en -> !en.isSpectator() && en.isPickable() && en != p);
+                en -> !en.isSpectator() && en.isPickable() && en != p, 0.3f);
         if (eh != null) {
             end = eh.getLocation();
             eh.getEntity().hurtServer((net.minecraft.server.level.ServerLevel) eh.getEntity().level(), p.damageSources().playerAttack(p), SandevistanData.LASER_DAMAGE[tier - 1]);
             eh.getEntity().setRemainingFireTicks(60);
         }
         double len = end.subtract(start).length();
-        DustParticleOptions dust = new DustParticleOptions(new Vector3f(1.0f, 0.1f, 0.1f), 1.0f);
+        DustParticleOptions dust = new DustParticleOptions(0xFF1A1A, 1.0f);
         for (double t = 0.8; t < len; t += 0.5) {
             Vec3 pt = start.add(dir.scale(t));
             level.sendParticles(dust, pt.x, pt.y - 0.1, pt.z, 1, 0, 0, 0, 0);
@@ -367,7 +367,7 @@ public final class ExtLogic {
             int st = d.extTier(SandevistanData.EXT_SOLAR);
             if (st != 0) {
                 net.minecraft.world.level.Level lv = p.level();
-                boolean sun = lv.isDay() && !lv.dimensionType().hasCeiling() && lv.canSeeSky(p.blockPosition().above());
+                boolean sun = lv.isBrightOutside() && !lv.dimensionType().hasCeiling() && lv.canSeeSky(p.blockPosition().above());
                 if (sun) gain += SandevistanData.SOLAR_REGEN[st - 1] * (lv.isRaining() ? 0.5f : 1f);
             }
             int rt = d.extTier(SandevistanData.EXT_REACTOR);
@@ -519,7 +519,7 @@ public final class ExtLogic {
         int r = d.mantisOk(0) ? d.extTier(SandevistanData.EXT_MANTIS_R) : 0;
         int l = d.mantisOk(1) ? d.extTier(SandevistanData.EXT_MANTIS_L) : 0;
         if ((r == 0 && l == 0) || !d.mantisOn || !d.hasEnergy()) return 0f;
-        if (p.getMainHandItem().getItem() instanceof net.minecraft.world.item.TieredItem) return 0f;
+        if (p.getMainHandItem().getItem() instanceof net.minecraft.world.item.Item && (p.getMainHandItem().has(net.minecraft.core.component.DataComponents.TOOL) || p.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON))) return 0f;
         // o valor da tabela e o dano TOTAL do golpe: tira 1 do punho, que ja entra no ataque
         float dmg = SandevistanData.MANTIS_DAMAGE[Math.max(r, l) - 1] - 1f + (r != 0 && l != 0 ? 1f : 0f);
         return dmg * p.getAttackStrengthScale(0.5f);

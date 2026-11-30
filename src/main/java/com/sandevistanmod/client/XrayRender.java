@@ -1,7 +1,7 @@
 package com.sandevistanmod.client;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.sandevistanmod.SandevistanMod;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -15,7 +15,7 @@ public final class XrayRender {
     private static final RenderPipeline LINES_PIPE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "pipeline/xray_lines"))
-                    .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .withDepthTestFunction(CompareOp.ALWAYS_PASS)
                     .build());
 
     public static final RenderType LINES = RenderType.create("sandevistan_xray", RenderSetup.builder(LINES_PIPE).createRenderSetup());

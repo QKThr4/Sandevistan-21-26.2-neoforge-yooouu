@@ -3,7 +3,7 @@ package com.sandevistanmod.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sandevistanmod.SandevistanMod;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,7 +28,7 @@ public final class MantisHand {
         // mesma origem do braco no modelo do jogador
         ps.translate((right ? -5f : 5f) / 16f, 2f / 16f, 0f);
         GearLayer.mantisModel(ps, e.getSubmitNodeCollector(), e.getPackedLight(), right,
-                p.getSkin().model() == PlayerSkin.Model.SLIM);
+                p.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM);
         ps.popPose();
     }
 }

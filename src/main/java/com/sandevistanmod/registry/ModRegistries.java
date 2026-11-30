@@ -30,7 +30,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -109,7 +109,7 @@ public final class ModRegistries {
             EFFECTS.register("good_mind", () -> new GoodMindEffect());
 
     /** Seringa vazia: base do Imunossupressor e do Estabilizador Neural; sobra depois de injetar. */
-    public static final DeferredItem<Item> SERINGA = ITEMS.registerSimpleItem("seringa", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<Item> SERINGA = ITEMS.registerSimpleItem("seringa", p -> p.stacksTo(16));
     private static Item.Properties med(Item.Properties p, int tier) {
         return p.stacksTo(16).rarity(tier == 3 ? Rarity.RARE : tier == 2 ? Rarity.UNCOMMON : Rarity.COMMON);
     }
@@ -140,16 +140,16 @@ public final class ModRegistries {
                     holder -> holder.is(RIPPERDOC_POI_KEY), holder -> holder.is(RIPPERDOC_POI_KEY),
                     ImmutableSet.of(), ImmutableSet.of(), null));
 
-    public static final DeferredItem<Item> CRISTAL = ITEMS.registerSimpleItem("cristal_neural", new Item.Properties());
-    public static final DeferredItem<Item> FIBRA = ITEMS.registerSimpleItem("fibra_sinaptica", new Item.Properties());
-    public static final DeferredItem<Item> VENTOINHA = ITEMS.registerSimpleItem("ventoinha", new Item.Properties());
-    public static final DeferredItem<Item> NUCLEO = ITEMS.registerSimpleItem("nucleo", new Item.Properties());
-    public static final DeferredItem<Item> SERVO = ITEMS.registerSimpleItem("servo_motor", new Item.Properties());
-    public static final DeferredItem<Item> BATERIA = ITEMS.registerSimpleItem("bateria_energia", new Item.Properties());
+    public static final DeferredItem<Item> CRISTAL = ITEMS.registerSimpleItem("cristal_neural", p -> p);
+    public static final DeferredItem<Item> FIBRA = ITEMS.registerSimpleItem("fibra_sinaptica", p -> p);
+    public static final DeferredItem<Item> VENTOINHA = ITEMS.registerSimpleItem("ventoinha", p -> p);
+    public static final DeferredItem<Item> NUCLEO = ITEMS.registerSimpleItem("nucleo", p -> p);
+    public static final DeferredItem<Item> SERVO = ITEMS.registerSimpleItem("servo_motor", p -> p);
+    public static final DeferredItem<Item> BATERIA = ITEMS.registerSimpleItem("bateria_energia", p -> p);
 
     // ---- Sucata, componentes e itens de montagem (v5.0.0) ----
     private static DeferredItem<Item> plain(String name) {
-        return ITEMS.registerSimpleItem(name, new Item.Properties());
+        return ITEMS.registerSimpleItem(name, p -> p);
     }
 
     public static final DeferredItem<Item> SUCATA = plain("sucata");
@@ -428,10 +428,10 @@ public final class ModRegistries {
             egg("robo_esqueleto", ROBO_ESQUELETO, 0xB8BEC6, 0x30A0FF), egg("robo_cao", ROBO_CAO, 0x6A7078, 0xFFB020),
             egg("robo_seguranca", ROBO_SEGURANCA, 0x2A3038, 0xFF4040), egg("robo_drone", ROBO_DRONE, 0x8890A0, 0x40FFB0));
 
-    public static final DeferredItem<Item> CHIP = ITEMS.registerSimpleItem("chip", new Item.Properties());
-    public static final DeferredItem<Item> NEURALINK = ITEMS.registerSimpleItem("neuralink", new Item.Properties());
-    public static final DeferredItem<Item> ESPINHA = ITEMS.registerSimpleItem("espinha", new Item.Properties());
-    public static final DeferredItem<Item> ACELERADOR = ITEMS.registerSimpleItem("acelerador", new Item.Properties());
+    public static final DeferredItem<Item> CHIP = ITEMS.registerSimpleItem("chip", p -> p);
+    public static final DeferredItem<Item> NEURALINK = ITEMS.registerSimpleItem("neuralink", p -> p);
+    public static final DeferredItem<Item> ESPINHA = ITEMS.registerSimpleItem("espinha", p -> p);
+    public static final DeferredItem<Item> ACELERADOR = ITEMS.registerSimpleItem("acelerador", p -> p);
 
     /** Pecas coloridas de cada modelo (Falcon, Dynalar, Zetatech, QianT): Neuralink, Espinha e Acelerador. */
     public static final List<String> VARIANT_IDS = List.of("falcon", "dynalar", "zetatech", "qiant");
@@ -441,7 +441,7 @@ public final class ModRegistries {
 
     private static List<DeferredItem<Item>> variantParts(String part) {
         java.util.ArrayList<DeferredItem<Item>> out = new java.util.ArrayList<>();
-        for (String v : VARIANT_IDS) out.add(ITEMS.registerSimpleItem(part + "_" + v, new Item.Properties()));
+        for (String v : VARIANT_IDS) out.add(ITEMS.registerSimpleItem(part + "_" + v, p -> p));
         return List.copyOf(out);
     }
 
@@ -480,7 +480,7 @@ public final class ModRegistries {
             implant("sistema_nervoso_2", SandevistanData.SLOT_NERVE, 2, "tooltip.nerve.1", "tooltip.nerve.2"),
             implant("sistema_nervoso_3", SandevistanData.SLOT_NERVE, 3, "tooltip.nerve.1", "tooltip.nerve.2"));
 
-    public static final DeferredItem<Item> CHIPWARE = ITEMS.registerSimpleItem("chipware", new Item.Properties());
+    public static final DeferredItem<Item> CHIPWARE = ITEMS.registerSimpleItem("chipware", p -> p);
 
     private static DeferredItem<ChipItem> chip(String name, int type, int tier, String effectKey) {
         return ITEMS.registerItem(name, p -> new ChipItem(p.durability(SandevistanData.chipMax(type, tier)).repairable(repairTag("chip"))

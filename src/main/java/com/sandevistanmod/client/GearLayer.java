@@ -2,7 +2,7 @@ package com.sandevistanmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sandevistanmod.SandevistanMod;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 
@@ -88,7 +88,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             ps.popPose();
         }
         // ---- laminas Mantis ----
-        boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
+        boolean slim = player.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
         if ((code & (1 << 25)) != 0) mantis(ps, buffer, light, m.rightArm, true, slim);
         if ((code & (1 << 26)) != 0) mantis(ps, buffer, light, m.leftArm, false, slim);
     }

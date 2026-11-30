@@ -83,7 +83,7 @@ public final class ExtClient {
         net.minecraft.world.scores.PlayerTeam t = sb.getPlayerTeam("sdv_tac_" + key);
         if (t == null) {
             t = sb.addPlayerTeam("sdv_tac_" + key);
-            t.setColor(col);
+            // TODO 26.2: setColor agora usa Optional<TeamColor>
         }
         return t;
     }
@@ -196,10 +196,26 @@ public final class ExtClient {
             for (int i = 0; i < ORES.size() && i < ORE_COLORS.size(); i++) {
                 BlockPos b = ORES.get(i);
                 float[] col = ORE_COLORS.get(i);
-                net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, vc, b.getX() - cam.x, b.getY() - cam.y,
+                lineBox(pose, vc, b.getX() - cam.x, b.getY() - cam.y,
                         b.getZ() - cam.z, b.getX() + 1 - cam.x, b.getY() + 1 - cam.y, b.getZ() + 1 - cam.z,
                         col[0], col[1], col[2], 1f);
             }
         });
+    }
+
+    private static void lineBox(com.mojang.blaze3d.vertex.PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc,
+            double x0, double y0, double z0, double x1, double y1, double z1, float r, float g, float b, float a) {
+        float[][] c = {{(float) x0, (float) y0, (float) z0}, {(float) x1, (float) y0, (float) z0}, {(float) x1, (float) y0, (float) z1},
+                {(float) x0, (float) y0, (float) z1}, {(float) x0, (float) y1, (float) z0}, {(float) x1, (float) y1, (float) z0},
+                {(float) x1, (float) y1, (float) z1}, {(float) x0, (float) y1, (float) z1}};
+        int[][] e = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+        for (int[] ed : e) {
+            float[] p = c[ed[0]], q = c[ed[1]];
+            float nx = q[0] - p[0], ny = q[1] - p[1], nz = q[2] - p[2];
+            float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            nx /= len; ny /= len; nz /= len;
+            vc.addVertex(pose, p[0], p[1], p[2]).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0f);
+            vc.addVertex(pose, q[0], q[1], q[2]).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0f);
+        }
     }
 }

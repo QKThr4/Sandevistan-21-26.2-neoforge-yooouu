@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -285,7 +285,7 @@ public final class PlayerGlitch {
         float pt = e.getPartialTick();
         PoseStack ps = e.getPoseStack();
         var collector = e.getSubmitNodeCollector();
-        AvatarRenderState state = e.getRenderState();
+        AvatarRenderState state = (AvatarRenderState) e.getRenderState();
         boolean isSlim = ap.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
         float bodyYaw = Mth.rotLerp(pt, ap.yBodyRotO, ap.yBodyRot);
         PlayerModel[] used = new PlayerModel[3];

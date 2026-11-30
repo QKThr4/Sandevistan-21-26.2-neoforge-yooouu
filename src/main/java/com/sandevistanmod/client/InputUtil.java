@@ -8,8 +8,20 @@ import net.minecraft.world.phys.Vec2;
 final class InputUtil {
     private InputUtil() {}
 
+    private static final java.lang.reflect.Field MV = field();
+
+    private static java.lang.reflect.Field field() {
+        try {
+            java.lang.reflect.Field f = ClientInput.class.getDeclaredField("moveVector");
+            f.setAccessible(true);
+            return f;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     static void set(ClientInput in, float forward, float left, boolean jump) {
-        in.moveVector = new Vec2(left, forward);
+        try { if (MV != null) MV.set(in, new Vec2(left, forward)); } catch (Throwable ignored) {}
         Input k = in.keyPresses;
         in.keyPresses = new Input(forward > 0f, forward < 0f, left > 0f, left < 0f, jump, k.shift(), k.sprint());
     }

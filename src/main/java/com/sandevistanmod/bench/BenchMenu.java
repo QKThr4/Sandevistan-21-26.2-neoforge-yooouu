@@ -173,7 +173,8 @@ public class BenchMenu extends AbstractContainerMenu {
             for (int s = 0; s < 9 && need > 0; s++) {
                 ItemStack st = grid.getItem(s);
                 while (need > 0 && !st.isEmpty() && q.test().test(st)) {
-                    ItemStack rem = st.getCraftingRemainingItem();
+                    net.minecraft.world.item.ItemStackTemplate tpl = st.getItem().getCraftingRemainder();
+                    ItemStack rem = tpl == null ? ItemStack.EMPTY : tpl.create();
                     st.shrink(1);
                     need--;
                     if (!rem.isEmpty() && !p.getInventory().add(rem)) p.drop(rem, false);

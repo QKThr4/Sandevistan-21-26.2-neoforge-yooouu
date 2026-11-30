@@ -85,7 +85,7 @@ public class EnergyBlockEntity extends BlockEntity {
         BlockPos pos = getBlockPos();
         switch (kind) {
             case EnergyBlock.SOLAR:
-                if (!lv.isDay() || !lv.canSeeSky(pos.above())) return 0;
+                if (!lv.isBrightOutside() || !lv.canSeeSky(pos.above())) return 0;
                 return lv.isRaining() ? 4 : 10;
             case EnergyBlock.WIND:
                 if (!lv.canSeeSky(pos.above())) return 0;

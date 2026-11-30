@@ -3,7 +3,7 @@ package com.sandevistanmod.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.sandevistanmod.SandevistanMod;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.resources.Identifier;
 
 /** Bracos de ferro (blocos de ferro cobrindo o braco todo) e o Soquete de Chipware atras da orelha direita. */
@@ -33,7 +33,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         AbstractClientPlayer player = RS.player(state);
         if (player == null || player.isInvisible() || player.isSpectator()) return;
         int code = ClientState.get(player.getUUID());
-        boolean slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
+        boolean slim = player.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
         if ((code & (1 << 13)) != 0) {
             if ((code & (1 << 10)) != 0) arm(poseStack, buffer, packedLight, getParentModel().rightArm, true, slim);
             if ((code & (1 << 11)) != 0) arm(poseStack, buffer, packedLight, getParentModel().leftArm, false, slim);

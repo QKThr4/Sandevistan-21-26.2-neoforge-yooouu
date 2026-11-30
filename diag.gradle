@@ -2,9 +2,10 @@
 tasks.named('compileJava') {
     doFirst {
       try {
-        def names = ['Zombie','Villager','VillagerProfession','ThrowableItemProjectile','PlayerModel','PlayerSkin','Skeleton','Creeper','AbstractSkeleton','SkeletonModel','HumanoidModel','ZombieRenderer','CreeperRenderer','HumanoidMobRenderer','MobRenderer','ThrownTridentRenderer','TridentRenderer','ThrownTrident','AbstractArrow','TieredItem','LightningBolt','AvatarRenderer','AvatarRenderState','HumanoidRenderState','SkeletonRenderState','ZombieRenderState','CreeperRenderState','LivingEntityRenderState','BreakEvent','ShapeRenderer','CompareOp','DepthTestFunction','RenderPipelines','RenderTypes','RenderType','RenderSetup','SpecialModelRenderer','ModelLayers','PlayerModelType','Camera','ClientPacketDistributor','PacketDistributor','EventBusSubscriber','Monster','SubmitNodeCollector','RenderLayer','RenderLayerParent','LevelRenderState','InventoryScreen','LayerDefinition','DamageSource','LivingDamageEvent','LivingIncomingDamageEvent','EquipmentSlot','EntitySpawnReason','ItemCooldowns','LightCoordsUtil','OverlayTexture','Items','EntityType','EntityTypeTags','Level','Entity','ServerPlayer','Player','Minecraft','Options','Gui','EditBox','Screen','AbstractContainerScreen','GuiGraphicsExtractor','ClientInput','Input','Mob','AnvilUpdateEvent','AnvilScreen','ProjectileUtil','Projectile','SpawnPlacements','RegisterSpawnPlacementsEvent','EntityAttributeCreationEvent','RegisterRenderers','EntityRenderersEvent','RenderArmEvent','RenderPlayerEvent','SubmitCustomGeometryEvent','VillagerType','VillagerData','PoiType','Item','DeferredRegister','KeyMapping','KeyEvent','MouseButtonEvent','ItemStack','EntityRenderer','Item$Properties','EntityType$Builder','LivingDamageEvent$Pre','LivingDamageEvent$Post','EntityRenderersEvent$RegisterRenderers','EntityRenderersEvent$AddLayers','RenderPlayerEvent$Post','AbstractContainerMenu','Inventory','ClientLevel','LocalPlayer','AbstractClientPlayer','GameRenderer','Blaze3d','RenderSystem','Window','VertexConsumer','PoseStack','Quaternionf','PoseStack$Pose','ThrownTridentRenderer']
+        def names = ['Zombie','Villager','VillagerProfession','ThrowableItemProjectile','PlayerModel','PlayerSkin','Skeleton','Creeper','AbstractSkeleton','SkeletonModel','HumanoidModel','ZombieRenderer','CreeperRenderer','HumanoidMobRenderer','MobRenderer','ThrownTridentRenderer','TridentRenderer','ThrownTrident','AbstractArrow','TieredItem','LightningBolt','AvatarRenderer','AvatarRenderState','HumanoidRenderState','SkeletonRenderState','ZombieRenderState','CreeperRenderState','LivingEntityRenderState','BreakEvent','ShapeRenderer','CompareOp','DepthTestFunction','RenderPipelines','RenderTypes','RenderType','RenderSetup','SpecialModelRenderer','ModelLayers','PlayerModelType','Camera','ClientPacketDistributor','PacketDistributor','EventBusSubscriber','Monster','SubmitNodeCollector','RenderLayer','RenderLayerParent','LevelRenderState','InventoryScreen','LayerDefinition','DamageSource','LivingDamageEvent','LivingIncomingDamageEvent','EquipmentSlot','EntitySpawnReason','ItemCooldowns','LightCoordsUtil','OverlayTexture','Items','EntityType','EntityTypeTags','Level','Entity','ServerPlayer','Player','Minecraft','Options','Gui','EditBox','Screen','AbstractContainerScreen','GuiGraphicsExtractor','ClientInput','Input','Mob','AnvilUpdateEvent','AnvilScreen','ProjectileUtil','Projectile','SpawnPlacements','RegisterSpawnPlacementsEvent','EntityAttributeCreationEvent','RegisterRenderers','EntityRenderersEvent','RenderArmEvent','RenderPlayerEvent','SubmitCustomGeometryEvent','VillagerType','VillagerData','PoiType','Item','DeferredRegister','KeyMapping','KeyEvent','MouseButtonEvent','ItemStack','EntityRenderer','Item$Properties','EntityType$Builder','LivingDamageEvent$Pre','LivingDamageEvent$Post','EntityRenderersEvent$RegisterRenderers','EntityRenderersEvent$AddLayers','RenderPlayerEvent$Post','AbstractContainerMenu','Inventory','ClientLevel','LocalPlayer','AbstractClientPlayer','GameRenderer','Blaze3d','RenderSystem','Window','VertexConsumer','PoseStack','Quaternionf','PoseStack$Pose','ThrownTridentRenderer','OrderedSubmitNodeCollector','ItemStackTemplate','PlayerTeam','TeamColor','Scoreboard']
         def want = names as Set
         def found = [:].withDefault { [] }
+        def finds = []
         sourceSets.main.compileClasspath.files.each { f ->
             if (!f.name.endsWith('.jar')) return
             new java.util.zip.ZipFile(f).withCloseable { z ->
@@ -12,11 +13,13 @@ tasks.named('compileJava') {
                     def n = e.name
                     if (!n.endsWith('.class') || !n.startsWith('net/minecraft') && !n.startsWith('com/mojang') && !n.startsWith('net/neoforged')) return
                     def simple = n.substring(n.lastIndexOf('/') + 1, n.length() - 6)
+                    if (simple =~ /(BreakEvent|BreakBlock|BlockEvent|Gizmo|ShapeRender|LineRender|OrderedSubmit|BlockBreak)/) finds << n.substring(0, n.length() - 6).replace('/', '.')
                     if (want.contains(simple)) found[simple] << n.substring(0, n.length() - 6).replace('/', '.')
                 }
             }
         }
         println '=====DIAG CLASSES====='
+        finds.each { println "DIAG-FIND ${it}" }
         names.each { println "DIAG ${it} => ${found[it].join(' , ')}" }
         // membros
         def specs = [
@@ -29,7 +32,12 @@ tasks.named('compileJava') {
             ['AbstractArrow', 'Damage'],
             ['EditBox', 'keyPressed'],
             ['AbstractContainerScreen', 'AbstractContainerScreen\\(|imageWidth'],
-            ['SubmitNodeCollector', 'submitModel|submitCustomGeometry|submitModelPart'],
+            ['SubmitNodeCollector', 'submit'],
+            ['OrderedSubmitNodeCollector', 'submitModel\\(|submitCustomGeometry'],
+            ['ItemStackTemplate', 'create|Item|stack'],
+            ['PlayerTeam', 'Color|color'],
+            ['VertexConsumer', 'LineWidth|setNormal|addVertex|setColor'],
+            ['ClientInput', 'move|Move'],
             ['SpecialModelRenderer', 'submit|getExtents|extractArgument|Unbaked|BakingContext'],
             ['EntityRenderer', 'getCameraOrPos|createRenderState|extractRenderState|submit'],
             ['GuiGraphicsExtractor', 'wordWrap|WordWrap|entity|Entity|blit\\(|text\\(|textWithWordWrap'],

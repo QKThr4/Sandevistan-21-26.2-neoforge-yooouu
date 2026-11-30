@@ -31,7 +31,7 @@ public final class ItemMeshRenderer implements SpecialModelRenderer<Void> {
     }
 
     @Override
-    public void submit(@Nullable Void arg, ItemDisplayContext ctx, PoseStack ps, SubmitNodeCollector collector, int light,
+    public void submit(@Nullable Void arg, PoseStack ps, SubmitNodeCollector collector, int light,
                        int overlay, boolean foil, int outline) {
         ps.pushPose();
         // o item chega com a origem no canto do cubo [0,1]: centraliza, e vira o modelo (no corpo o eixo y aponta para baixo)
@@ -59,12 +59,12 @@ public final class ItemMeshRenderer implements SpecialModelRenderer<Void> {
         return null;
     }
 
-    public record Unbaked(String mesh) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(String mesh) implements SpecialModelRenderer.Unbaked<Void> {
         public static final MapCodec<Unbaked> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 com.mojang.serialization.Codec.STRING.fieldOf("mesh").forGetter(Unbaked::mesh)).apply(i, Unbaked::new));
 
         @Override
-        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext ctx) {
+        public @Nullable SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext ctx) {
             return new ItemMeshRenderer(mesh.startsWith("jetpack"));
         }
 

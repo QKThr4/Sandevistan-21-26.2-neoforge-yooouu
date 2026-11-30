@@ -43,7 +43,7 @@ public class EnergyMenu extends AbstractContainerMenu {
             }
             @Override public void setItem(int i, ItemStack st) { be.setBattery(st); }
             @Override public void setChanged() { be.setChanged(); }
-            @Override public boolean stillValid(Player p) { return !be.isRemoved() && p.distanceToSqr(be.getBlockPos().getCenter()) < 64; }
+            @Override public boolean stillValid(Player p) { return !be.isRemoved() && p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) < 64; }
             @Override public void clearContent() { be.setBattery(ItemStack.EMPTY); }
         };
         this.data = be == null ? new SimpleContainerData(5) : new ContainerData() {
@@ -109,6 +109,6 @@ public class EnergyMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player p) {
-        return be == null || (!be.isRemoved() && p.distanceToSqr(be.getBlockPos().getCenter()) < 64);
+        return be == null || (!be.isRemoved() && p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(be.getBlockPos())) < 64);
     }
 }
