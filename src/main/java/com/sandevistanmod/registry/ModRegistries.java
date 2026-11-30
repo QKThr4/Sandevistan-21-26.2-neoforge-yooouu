@@ -138,7 +138,7 @@ public final class ModRegistries {
     public static final Supplier<VillagerProfession> RIPPERDOC = PROFESSIONS.register("ripperdoc",
             () -> new VillagerProfession(Component.translatable("entity.sandevistan.villager.ripperdoc"),
                     holder -> holder.is(RIPPERDOC_POI_KEY), holder -> holder.is(RIPPERDOC_POI_KEY),
-                    ImmutableSet.of(), ImmutableSet.of(), null));
+                    ImmutableSet.of(), ImmutableSet.of(), null, new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>()));
 
     public static final DeferredItem<Item> CRISTAL = ITEMS.registerSimpleItem("cristal_neural", p -> p);
     public static final DeferredItem<Item> FIBRA = ITEMS.registerSimpleItem("fibra_sinaptica", p -> p);

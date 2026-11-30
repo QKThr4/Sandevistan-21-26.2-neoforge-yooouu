@@ -121,7 +121,7 @@ public final class ToolEvents {
                 if (next > now + 200) next = 0; // tempo de jogo reiniciado/mundo diferente
                 if (now >= next && Math.random() < new double[] {0.05, 0.08, 0.12}[Math.min(th, 3) - 1]) {
                     pd.putLong("sdv_thunder", now + 100);
-                    LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(sl, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                    LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(sl, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
                     if (bolt != null) {
                         bolt.setPos(t.getX(), t.getY(), t.getZ());
                         bolt.setVisualOnly(true);

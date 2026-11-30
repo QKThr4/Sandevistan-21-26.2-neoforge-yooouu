@@ -53,7 +53,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float w = slim ? 3f : 4f;
         float x0 = right ? (slim ? -2f : -3f) : -1f;
         float x1 = x0 + w;
-        buffer.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(IRON), (pose, vc) ->
+        buffer.submitCustomGeometry(ps, RenderTypes.entityCutout(IRON), (pose, vc) ->
                 box(pose, vc, (x0 - e) / 16f, (-2f - e) / 16f, (-2f - e) / 16f, (x1 + e) / 16f, (10f + e) / 16f,
                         (2f + e) / 16f, light, 0f, 0f, 1f, 1f));
         ps.popPose();
@@ -64,7 +64,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         ps.pushPose();
         part.translateAndRotate(ps);
         float e = 0.3f;
-        buffer.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(IRON_DARK), (pose, vc) ->
+        buffer.submitCustomGeometry(ps, RenderTypes.entityCutout(IRON_DARK), (pose, vc) ->
                 box(pose, vc, (-2f - e) / 16f, -0.1f / 16f, (-2f - e) / 16f, (2f + e) / 16f, 12f / 16f, (2f + e) / 16f,
                         light, 0f, 0f, 0.5f, 1f));
         ps.popPose();
@@ -113,7 +113,7 @@ public class BodyLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float s = 1f / 16f;
         // x logo acima da camada de chapeu da cabeca (-4.5), so uma folha fina
         float x = -4.52f * s;
-        buffer.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(SOCKET), (pose, vc) -> {
+        buffer.submitCustomGeometry(ps, RenderTypes.entityCutout(SOCKET), (pose, vc) -> {
             // disco (textura 12x12 em x 4..15, y 0..11)
             flat(pose, vc, light, x, -3.4f * s, -1.4f * s, 1.0f * s, 3.0f * s, 4f / 16f, 0f, 16f / 16f, 12f / 16f);
             // duas barras (textura 4x7 em x 0..3, y 0..6)

@@ -204,7 +204,7 @@ public final class SandevistanLogic {
     public static boolean nearDoctor(ServerPlayer p) {
         return !p.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
                 p.getBoundingBox().inflate(8.0),
-                v -> v.isAlive() && v.getVillagerData().getProfession() == ModRegistries.RIPPERDOC.get()).isEmpty();
+                v -> v.isAlive() && v.getVillagerData().profession().value() == ModRegistries.RIPPERDOC.get()).isEmpty();
     }
 
     /** Ha o bloco da Clinica de Ripperdoc perto do jogador? */

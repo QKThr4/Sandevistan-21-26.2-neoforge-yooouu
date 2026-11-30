@@ -60,7 +60,7 @@ public final class MeshModel {
         for (Part p : parts) {
             int l = p.glow ? LightCoordsUtil.FULL_BRIGHT : light;
             float[] v = p.v;
-            collector.submitCustomGeometry(ps, p.glow ? RenderTypes.eyes(p.tex) : RenderTypes.entityCutoutNoCull(p.tex), (pose, vc) -> {
+            collector.submitCustomGeometry(ps, p.glow ? RenderTypes.eyes(p.tex) : RenderTypes.entityCutout(p.tex), (pose, vc) -> {
                 for (int t = 0; t < p.tris; t++) {
                     int base = t * 24;
                     // triangulo enviado como quad (o 4o vertice repete o 3o)

@@ -94,7 +94,7 @@ public final class Afterimages {
         if (level == null) return;
         float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         long now = System.currentTimeMillis();
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
 
         // 1) novas silhuetas de quem esta com o Sandevistan ligado
         for (UUID id : ClientState.activeIds()) {

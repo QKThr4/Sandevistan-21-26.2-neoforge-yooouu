@@ -194,7 +194,7 @@ public final class PlayerGlitch {
     public static void post(RenderPlayerEvent.Post e) {
         try {
             PoseStack ps = e.getPoseStack();
-            Player pl = e.getEntity();
+            Player pl = net.minecraft.client.Minecraft.getInstance().level == null ? null : (net.minecraft.client.Minecraft.getInstance().level.getEntity(e.getRenderState().id) instanceof Player pp ? pp : null);
             if (!(pl instanceof AbstractClientPlayer ap) || ap.isSpectator() || ap.isInvisible()) return;
             int psy = ClientState.psy(pl.getUUID());
             if (psy <= 0) return;
@@ -318,7 +318,7 @@ public final class PlayerGlitch {
                 ps.scale(0.9375f * sx, 0.9375f * sy, 0.9375f * sx);
                 ps.translate(0.0f, -1.501f, 0.0f);
                 collector.submitModel(used[g.region()], state, ps, RenderTypes.entityTranslucent(ap.getSkin().body().texturePath()),
-                        e.getPackedLight(), OverlayTexture.NO_OVERLAY, color, null, 0, null);
+                        state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, 0, null);
                 ps.popPose();
             }
         }

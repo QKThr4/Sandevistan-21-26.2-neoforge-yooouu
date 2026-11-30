@@ -142,7 +142,7 @@ public final class Hallucinations {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         long now = System.currentTimeMillis();
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
         var type = RenderTypes.entityTranslucent(TEX);
         var collector = e.getSubmitNodeCollector();
         PoseStack ps = e.getPoseStack();

@@ -75,8 +75,8 @@ public final class ModEvents {
     }
 
     /** Chip de Mineracao: cada bloco quebrado gasta 1 de durabilidade. */
-    // TODO 26.2: evento de quebrar bloco ainda nao localizado
-    public static void chipMining(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) {
+    @SubscribeEvent
+    public static void chipMining(net.neoforged.neoforge.event.level.block.BreakBlockEvent e) {
         if (e.getPlayer() instanceof ServerPlayer sp && SandevistanData.get(sp).chipActive(SandevistanData.CHIP_MINING)) {
             SandevistanLogic.useChip(sp, SandevistanData.CHIP_MINING);
         }

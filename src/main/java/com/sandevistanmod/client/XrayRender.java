@@ -15,7 +15,7 @@ public final class XrayRender {
     private static final RenderPipeline LINES_PIPE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "pipeline/xray_lines"))
-                    .withDepthTestFunction(CompareOp.ALWAYS_PASS)
+                    // TODO 26.2: teste de profundidade desligado ainda nao portado
                     .build());
 
     public static final RenderType LINES = RenderType.create("sandevistan_xray", RenderSetup.builder(LINES_PIPE).createRenderSetup());

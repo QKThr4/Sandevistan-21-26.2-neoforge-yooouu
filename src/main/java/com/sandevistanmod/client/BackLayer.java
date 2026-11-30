@@ -47,7 +47,7 @@ public class BackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float top = -0.5f * s;
         float bottom = 12.5f * s;
         collector.submitCustomGeometry(poseStack,
-                RenderTypes.entityCutoutNoCull(TEX[Math.min(TEX.length - 1, (code >> 14) & 7)]), (pose, vc) -> {
+                RenderTypes.entityCutout(TEX[Math.min(TEX.length - 1, (code >> 14) & 7)]), (pose, vc) -> {
                     vertex(vc, pose, h, top, z, 0f, 0f, light);
                     vertex(vc, pose, -h, top, z, 1f, 0f, light);
                     vertex(vc, pose, -h, bottom, z, 1f, 1f, light);

@@ -49,7 +49,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static void bx(PoseStack ps, SubmitNodeCollector buffer, Identifier tex, int light, float[] uv,
                            float x0, float y0, float z0, float x1, float y1, float z1) {
         float s = 1f / 16f;
-        buffer.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(tex), (pose, vc) ->
+        buffer.submitCustomGeometry(ps, RenderTypes.entityCutout(tex), (pose, vc) ->
                 BodyLayer.box(pose, vc, x0 * s, y0 * s, z0 * s, x1 * s, y1 * s, z1 * s, light, uv[0], uv[1], uv[2], uv[3]));
     }
 

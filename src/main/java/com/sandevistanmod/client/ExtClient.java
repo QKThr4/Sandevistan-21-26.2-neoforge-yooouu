@@ -83,7 +83,7 @@ public final class ExtClient {
         net.minecraft.world.scores.PlayerTeam t = sb.getPlayerTeam("sdv_tac_" + key);
         if (t == null) {
             t = sb.addPlayerTeam("sdv_tac_" + key);
-            // TODO 26.2: setColor agora usa Optional<TeamColor>
+            t.setColor(java.util.Optional.ofNullable(net.minecraft.world.scores.TeamColor.byName(col.getName())));
         }
         return t;
     }
@@ -190,7 +190,7 @@ public final class ExtClient {
         SandevistanData d = ClientData.DATA;
         if (mc.level == null || mc.player == null) return;
         if (!(d.xrayOn > 0f && !ORES.isEmpty())) return;
-        Vec3 cam = mc.gameRenderer.getMainCamera().position();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
         PoseStack ps = e.getPoseStack();
         e.getSubmitNodeCollector().submitCustomGeometry(ps, XrayRender.LINES, (pose, vc) -> {
             for (int i = 0; i < ORES.size() && i < ORE_COLORS.size(); i++) {

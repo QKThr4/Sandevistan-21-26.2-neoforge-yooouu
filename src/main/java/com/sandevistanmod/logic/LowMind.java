@@ -131,7 +131,7 @@ public final class LowMind {
         for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(aggro))) {
             double dist = m.distanceTo(p);
             if (m instanceof Villager v) {
-                if (v.getVillagerData().getProfession() == ModRegistries.RIPPERDOC.get()) continue;
+                if (v.getVillagerData().profession().value() == ModRegistries.RIPPERDOC.get()) continue;
                 if (dist < flee && p.getRandom().nextFloat() < 0.4f) away(m, p);
             } else if (m instanceof Animal) {
                 if (dist < flee && p.getRandom().nextFloat() < 0.4f) away(m, p);

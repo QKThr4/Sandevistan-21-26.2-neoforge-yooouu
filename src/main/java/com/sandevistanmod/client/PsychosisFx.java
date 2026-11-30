@@ -128,11 +128,8 @@ public final class PsychosisFx {
         int iy = 6 + rs.nextInt(Math.max(1, h - size - 12));
         if (show) {
             float alpha = 0.65f + 0.35f * (float) Math.sin(now / 180.0);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             int argb = ((int) (Math.max(0.3f, Math.min(1f, alpha)) * 255f) << 24) | 0xFFFFFF;
             gg.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, WARNING, ix, iy, 0f, 0f, size, size, 128, 128, 128, 128, argb);
-            RenderSystem.disableBlend();
         }
 
         // mensagens de erro em posicoes aleatorias (a partir da fase 3)
