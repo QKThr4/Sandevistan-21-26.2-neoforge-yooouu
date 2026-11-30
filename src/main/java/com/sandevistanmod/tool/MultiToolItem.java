@@ -39,7 +39,7 @@ public class MultiToolItem extends Item {
     }
 
     public static Properties props(Properties p) {
-        var blocks = BuiltInRegistries.BLOCK;
+        var blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
         Tool tool = new Tool(List.of(
                 Tool.Rule.deniesDrops(blocks.getOrThrow(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)),
                 Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), 9.0f),
