@@ -12,10 +12,10 @@ import net.minecraft.resources.Identifier;
 public final class XrayRender {
     private XrayRender() {}
 
-    private static final RenderPipeline LINES_PIPE = RenderPipelines.register(
+    private static final RenderPipeline LINES_PIPE = (
             RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
                     .withLocation(Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "pipeline/xray_lines"))
-                    // TODO 26.2: teste de profundidade desligado ainda nao portado
+                    .withDepthStencilState(new com.mojang.blaze3d.pipeline.DepthStencilState(CompareOp.ALWAYS_PASS, false))
                     .build());
 
     public static final RenderType LINES = RenderType.create("sandevistan_xray", RenderSetup.builder(LINES_PIPE).createRenderSetup());

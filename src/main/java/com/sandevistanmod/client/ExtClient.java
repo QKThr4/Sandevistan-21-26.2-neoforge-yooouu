@@ -83,7 +83,7 @@ public final class ExtClient {
         net.minecraft.world.scores.PlayerTeam t = sb.getPlayerTeam("sdv_tac_" + key);
         if (t == null) {
             t = sb.addPlayerTeam("sdv_tac_" + key);
-            t.setColor(java.util.Optional.ofNullable(net.minecraft.world.scores.TeamColor.byName(col.getName())));
+            t.setColor(java.util.Optional.ofNullable(net.minecraft.world.scores.TeamColor.byName(col.name().toLowerCase(java.util.Locale.ROOT))));
         }
         return t;
     }

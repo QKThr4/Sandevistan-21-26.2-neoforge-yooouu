@@ -194,7 +194,7 @@ public final class PlayerGlitch {
     public static void post(RenderPlayerEvent.Post e) {
         try {
             PoseStack ps = e.getPoseStack();
-            Player pl = net.minecraft.client.Minecraft.getInstance().level == null ? null : (net.minecraft.client.Minecraft.getInstance().level.getEntity(e.getRenderState().id) instanceof Player pp ? pp : null);
+            Player pl = RS.player((AvatarRenderState) e.getRenderState());
             if (!(pl instanceof AbstractClientPlayer ap) || ap.isSpectator() || ap.isInvisible()) return;
             int psy = ClientState.psy(pl.getUUID());
             if (psy <= 0) return;
