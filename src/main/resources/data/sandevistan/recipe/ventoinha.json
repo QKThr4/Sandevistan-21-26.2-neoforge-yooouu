@@ -3,12 +3,12 @@
   "category": "misc",
   "pattern": [
     "I I",
-    " N ",
+    " B ",
     "I I"
   ],
   "key": {
     "I": "minecraft:iron_ingot",
-    "N": "minecraft:iron_nugget"
+    "B": "sandevistan:rolamento"
   },
   "result": {
     "id": "sandevistan:ventoinha",
