@@ -11,6 +11,11 @@
     "sandevistan:cabo_energia",
     "sandevistan:bateria_armazenamento",
     "sandevistan:turbina_eolica",
-    "sandevistan:gerador_termico"
+    "sandevistan:gerador_termico",
+    "sandevistan:estatua_antiraid",
+    "sandevistan:minerio_litio",
+    "sandevistan:minerio_titanio",
+    "sandevistan:minerio_chumbo",
+    "sandevistan:minerio_bauxita"
   ]
 }
