@@ -5,7 +5,7 @@
     "minecraft:leather",
     "minecraft:string",
     "minecraft:string",
-    "minecraft:slime_ball"
+    "sandevistan:amostra_biologica"
   ],
   "result": {
     "id": "sandevistan:musculo_sintetico",

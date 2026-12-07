@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
+    "BBB",
     "CCC",
-    "RRR",
-    "CCC"
+    "BBB"
   ],
   "key": {
-    "C": "minecraft:copper_ingot",
-    "R": "minecraft:redstone"
+    "B": "sandevistan:borracha",
+    "C": "minecraft:copper_ingot"
   },
   "result": {
     "id": "sandevistan:cabo_energia",

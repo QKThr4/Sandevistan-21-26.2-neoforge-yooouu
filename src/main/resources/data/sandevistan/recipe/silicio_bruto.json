@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sand",
+    "minecraft:sand",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "sandevistan:silicio_bruto",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AA"
+  ],
+  "key": {
+    "A": "sandevistan:lingote_aco"
+  },
+  "result": {
+    "id": "sandevistan:chapa_aco",
+    "count": 3
+  }
+}

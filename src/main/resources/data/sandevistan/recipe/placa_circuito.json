@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
+    "sandevistan:plastico",
     "minecraft:copper_ingot",
-    "minecraft:redstone",
     "sandevistan:barra_solda"
   ],
   "result": {

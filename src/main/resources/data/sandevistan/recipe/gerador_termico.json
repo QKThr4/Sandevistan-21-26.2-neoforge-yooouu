@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "L": "minecraft:lava_bucket",
-    "S": "sandevistan:servo_motor",
+    "S": "sandevistan:motor_inducao",
     "C": "sandevistan:capacitor"
   },
   "result": {

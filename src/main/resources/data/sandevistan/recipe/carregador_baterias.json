@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "C": "sandevistan:capacitor",
-    "S": "sandevistan:servo_motor",
+    "S": "sandevistan:motor_inducao",
     "B": "sandevistan:bateria_energia"
   },
   "result": {

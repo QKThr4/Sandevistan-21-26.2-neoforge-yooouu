@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "sandevistan:placa_circuito",
+    "sandevistan:transistor",
+    "sandevistan:plastico",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "sandevistan:sensor",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:spider_eye"
+  ],
+  "result": {
+    "id": "sandevistan:amostra_biologica",
+    "count": 1
+  }
+}

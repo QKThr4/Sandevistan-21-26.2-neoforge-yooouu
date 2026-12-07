@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:copper_ingot",
+    "sandevistan:chumbo",
     "minecraft:iron_nugget",
-    "minecraft:redstone"
+    "minecraft:iron_nugget"
   ],
   "result": {
     "id": "sandevistan:barra_solda",

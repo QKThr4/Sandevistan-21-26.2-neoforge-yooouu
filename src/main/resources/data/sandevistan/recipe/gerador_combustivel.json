@@ -10,7 +10,7 @@
     "I": "minecraft:iron_ingot",
     "C": "minecraft:copper_ingot",
     "F": "minecraft:furnace",
-    "S": "sandevistan:servo_motor"
+    "S": "sandevistan:motor_inducao"
   },
   "result": {
     "id": "sandevistan:gerador_combustivel",

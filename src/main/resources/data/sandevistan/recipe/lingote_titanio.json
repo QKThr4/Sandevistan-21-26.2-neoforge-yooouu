@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "sandevistan:pepita_titanio"
+  },
+  "result": {
+    "id": "sandevistan:titanio",
+    "count": 1
+  }
+}

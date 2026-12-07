@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "V": "sandevistan:ventoinha",
-    "S": "sandevistan:servo_motor",
+    "S": "sandevistan:motor_inducao",
     "H": "minecraft:hopper"
   },
   "result": {

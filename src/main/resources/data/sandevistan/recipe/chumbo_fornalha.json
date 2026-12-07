@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "sandevistan:chumbo_bruto",
+  "result": {
+    "id": "sandevistan:chumbo"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

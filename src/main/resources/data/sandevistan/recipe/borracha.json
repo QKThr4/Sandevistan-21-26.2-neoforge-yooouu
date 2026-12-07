@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "sandevistan:latex",
+    "sandevistan:latex",
+    "sandevistan:latex",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "sandevistan:borracha",
+    "count": 3
+  }
+}

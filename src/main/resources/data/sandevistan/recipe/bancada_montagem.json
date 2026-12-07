@@ -9,7 +9,7 @@
   "key": {
     "I": "minecraft:iron_ingot",
     "C": "sandevistan:chip",
-    "S": "sandevistan:servo_motor",
+    "S": "sandevistan:motor_inducao",
     "B": "minecraft:crafting_table"
   },
   "result": {

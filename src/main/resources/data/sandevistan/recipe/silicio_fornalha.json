@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "sandevistan:silicio_bruto",
+  "result": {
+    "id": "sandevistan:silicio"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

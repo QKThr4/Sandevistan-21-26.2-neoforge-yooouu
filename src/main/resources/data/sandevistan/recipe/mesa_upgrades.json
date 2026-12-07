@@ -8,7 +8,7 @@
   ],
   "key": {
     "S": "sandevistan:lingote_aco",
-    "T": "sandevistan:servo_motor",
+    "T": "sandevistan:motor_inducao",
     "A": "minecraft:anvil",
     "I": "minecraft:iron_block"
   },

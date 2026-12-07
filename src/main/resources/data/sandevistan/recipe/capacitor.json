@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:iron_ingot",
-    "minecraft:redstone",
-    "minecraft:amethyst_shard",
+    "sandevistan:placa_aluminio",
+    "sandevistan:placa_aluminio",
+    "sandevistan:plastico",
     "sandevistan:barra_solda"
   ],
   "result": {

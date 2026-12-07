@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "sandevistan:silicio",
+    "sandevistan:fios_eletronicos",
+    "sandevistan:plastico"
+  ],
+  "result": {
+    "id": "sandevistan:diodo",
+    "count": 2
+  }
+}

@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ACA",
+    "LCL",
     "CRC",
-    "ACA"
+    "LCL"
   ],
   "key": {
-    "A": "minecraft:amethyst_shard",
+    "L": "sandevistan:litio",
     "C": "minecraft:copper_ingot",
-    "R": "minecraft:redstone_block"
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "sandevistan:bateria_energia",

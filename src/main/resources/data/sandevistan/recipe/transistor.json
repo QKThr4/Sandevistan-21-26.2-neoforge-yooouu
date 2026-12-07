@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "sandevistan:wafer_silicio",
+    "sandevistan:fios_eletronicos",
+    "sandevistan:fios_eletronicos",
+    "sandevistan:fios_eletronicos"
+  ],
+  "result": {
+    "id": "sandevistan:transistor",
+    "count": 4
+  }
+}

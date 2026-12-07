@@ -10,7 +10,7 @@
     "I": "minecraft:iron_ingot",
     "G": "minecraft:glass_pane",
     "C": "sandevistan:chip",
-    "B": "minecraft:iron_block"
+    "B": "minecraft:crafting_table"
   },
   "result": {
     "id": "sandevistan:clinica_ripperdoc",

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "minecraft:glass_pane",
+    "sandevistan:plastico"
+  ],
+  "result": {
+    "id": "sandevistan:fibra_optica",
+    "count": 4
+  }
+}

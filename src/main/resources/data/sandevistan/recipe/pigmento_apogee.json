@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:lime_dye",
+    "sandevistan:fluido_refrigerante"
+  ],
+  "result": {
+    "id": "sandevistan:pigmento_apogee",
+    "count": 2
+  }
+}

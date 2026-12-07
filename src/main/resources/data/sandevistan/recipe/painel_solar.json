@@ -3,14 +3,14 @@
   "category": "misc",
   "pattern": [
     "GGG",
-    "PCP",
-    "III"
+    "SPS",
+    "AAA"
   ],
   "key": {
     "G": "minecraft:glass",
+    "S": "sandevistan:silicio",
     "P": "sandevistan:placa_circuito",
-    "C": "sandevistan:capacitor",
-    "I": "minecraft:iron_ingot"
+    "A": "sandevistan:placa_aluminio"
   },
   "result": {
     "id": "sandevistan:painel_solar",
