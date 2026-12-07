@@ -864,8 +864,8 @@ public class SandevistanData implements ValueIOSerializable {
         batEnergy = Math.max(0, t.getIntOr("bate", 0));
         int[] ex = t.getIntArray("ext").orElse(new int[0]);
         for (int i = 0; i < EXT_COUNT; i++) ext[i] = i < ex.length ? Math.max(0, Math.min(maxExtTier(i), ex[i])) : 0;
-        reactorEnergy = t.contains("reac") ? Math.max(0, t.getIntOr("reac", 0)) : 0;
-        if (!t.contains("reac") && batType == 0) {
+        reactorEnergy = t.getInt("reac").isPresent() ? Math.max(0, t.getIntOr("reac", 0)) : 0;
+        if (t.getInt("reac").isEmpty() && batType == 0) {
             // dados antigos: a energia do reator ficava no campo da bateria
             reactorEnergy = batEnergy;
             batEnergy = 0;

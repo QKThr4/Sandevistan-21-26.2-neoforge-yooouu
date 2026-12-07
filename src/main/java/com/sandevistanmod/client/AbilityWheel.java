@@ -79,11 +79,11 @@ public final class AbilityWheel {
         }
         if (d.extTier(SandevistanData.EXT_ADREN) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_ADREN, 1, 0));
-            out.add(new Ability(st, st.getHoverName(), () -> PacketDistributor.sendToServer(new ActionPayload(25))));
+            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(25))));
         }
         if (d.extTier(SandevistanData.EXT_BLOOD) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_BLOOD, 1, 0));
-            out.add(new Ability(st, st.getHoverName(), () -> PacketDistributor.sendToServer(new ActionPayload(26))));
+            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(26))));
         }
         return out;
     }

@@ -147,7 +147,7 @@ public final class RobotRaid {
         int timer;
         int spawnedTotal;
         final List<UUID> alive = new ArrayList<>();
-        final ServerBossEvent bar = new ServerBossEvent(Tx.t("raid.title", 1), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
+        final ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(), Tx.t("raid.title", 1), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
 
         Raid(ServerLevel level, BlockPos center, UUID owner) {
             this.level = level;
@@ -204,7 +204,7 @@ public final class RobotRaid {
 
     private static boolean spawnOne(Raid r, int index) {
         ServerLevel lv = r.level;
-        RandomSource rnd = lv.random;
+        RandomSource rnd = lv.getRandom();
         EntityType<? extends Mob> type;
         int n = rnd.nextInt(10);
         if (r.wave == 3 && index < 2) type = ModRegistries.ROBO_SEGURANCA.get();
@@ -262,7 +262,7 @@ public final class RobotRaid {
     }
 
     private static void reward(Raid r, ServerPlayer p) {
-        RandomSource rnd = r.level.random;
+        RandomSource rnd = r.level.getRandom();
         give(p, new ItemStack(ModRegistries.COMP_COMUM.get(), 6 + rnd.nextInt(5)));
         give(p, new ItemStack(ModRegistries.COMP_MELHORADO.get(), 3 + rnd.nextInt(3)));
         give(p, new ItemStack(ModRegistries.COMP_ALTA.get(), 1 + rnd.nextInt(2)));
@@ -294,8 +294,8 @@ public final class RobotRaid {
             if (day % 7L == 6L && dayTime >= 13000L && dayTime < 14000L && day != lastNightRoll) {
                 lastNightRoll = day;
                 var players = server.getPlayerList().getPlayers();
-                if (!players.isEmpty() && over.random.nextFloat() < 0.15f) {
-                    ServerPlayer p = players.get(over.random.nextInt(players.size()));
+                if (!players.isEmpty() && over.getRandom().nextFloat() < 0.15f) {
+                    ServerPlayer p = players.get(over.getRandom().nextInt(players.size()));
                     if (p.level() == over) start(over, p);
                 }
             }

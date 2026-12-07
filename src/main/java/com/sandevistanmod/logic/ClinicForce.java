@@ -104,7 +104,8 @@ public final class ClinicForce {
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, StructureTags.VILLAGE);
         if (start == null || !start.isValid()) return;
         ClinicData data = ClinicData.get(level);
-        long key = start.getChunkPos().toLong();
+        BlockPos kc = start.getBoundingBox().getCenter();
+        long key = ((long) (kc.getX() >> 4) & 0xFFFFFFFFL) | (((long) (kc.getZ() >> 4)) << 32);
         if (data.done.contains(key)) return;
         if (hasClinicPiece(start)) {
             data.mark(key);
