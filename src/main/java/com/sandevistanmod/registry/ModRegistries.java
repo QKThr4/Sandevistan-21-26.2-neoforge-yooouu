@@ -96,7 +96,31 @@ public final class ModRegistries {
     public static final Supplier<SoundEvent> PSY_MUSIC_2 = sound("psy_music_2");
 
     private static DeferredItem<SandevistanItem> sandevistan(String name, int variant) {
-        return ITEMS.registerItem(name, p -> new SandevistanItem(p.stacksTo(1).rarity(Rarity.EPIC), variant));
+        return sandevistan(name, variant, 4);
+    }
+
+    private static DeferredItem<SandevistanItem> sandevistan(String name, int variant, int tier) {
+        return ITEMS.registerItem(name, p -> new SandevistanItem(p.stacksTo(1)
+                .rarity(tier >= 4 ? Rarity.EPIC : tier == 3 ? Rarity.RARE : Rarity.UNCOMMON), variant, tier));
+    }
+
+    private static final String[] SAND_IDS = {"sandevistan", "sandevistan_falcon", "sandevistan_dynalar", "sandevistan_zetatech", "sandevistan_qiant"};
+
+    /** Sandevistan T1, T2 e T3 de cada modelo (indice 0 a 2 = tier 1 a 3); o T4 e o item que ja existia. */
+    public static final List<List<DeferredItem<SandevistanItem>>> SANDEVISTAN_TIERS = List.of(
+            sandTier(1), sandTier(2), sandTier(3));
+
+    private static List<DeferredItem<SandevistanItem>> sandTier(int tier) {
+        List<DeferredItem<SandevistanItem>> out = new java.util.ArrayList<>();
+        for (int v = 0; v < SAND_IDS.length; v++) out.add(sandevistan(SAND_IDS[v] + "_t" + tier, v, tier));
+        return out;
+    }
+
+    /** Item do Sandevistan do modelo (0 a 4) e do tier (1 a 4). */
+    public static Item sandevistanItem(int variant, int tier) {
+        int v = Math.max(0, Math.min(4, variant));
+        int t = Math.max(1, Math.min(4, tier));
+        return t == 4 ? SANDEVISTANS.get(v).get() : SANDEVISTAN_TIERS.get(t - 1).get(v).get();
     }
 
     /** Modelos de Sandevistan na ordem: Apogee, Falcon, Dynalar, Zetatech, QianT. */
@@ -127,8 +151,10 @@ public final class ModRegistries {
     public static final DeferredBlock<ClinicBlock> CLINICA = BLOCKS.registerBlock("clinica_ripperdoc",
             p -> new ClinicBlock(p.strength(3.0f, 6.0f).sound(SoundType.METAL)
                     .lightLevel(s -> 7)));
-    public static final DeferredItem<BlockItem> CLINICA_ITEM = ITEMS.registerItem("clinica_ripperdoc",
-            p -> new BlockItem(CLINICA.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredBlock<com.sandevistanmod.robot.AntiRaidBlock> ESTATUA_ANTIRAID = BLOCKS.registerBlock("estatua_antiraid", p -> new com.sandevistanmod.robot.AntiRaidBlock(p.strength(3.0f, 9.0f).sound(SoundType.STONE)
+                    .lightLevel(s -> 5).noOcclusion()));
+    public static final DeferredItem<BlockItem> ESTATUA_ANTIRAID_ITEM = ITEMS.registerItem("estatua_antiraid", p -> new BlockItem(ESTATUA_ANTIRAID.get(), p.useBlockDescriptionPrefix()));
+    public static final DeferredItem<BlockItem> CLINICA_ITEM = ITEMS.registerItem("clinica_ripperdoc", p -> new BlockItem(CLINICA.get(), p.useBlockDescriptionPrefix()));
 
     /** Posto de trabalho do Ripperdoc: o aldeao que pega o bloco da clinica vira o doutor. */
     public static final ResourceKey<PoiType> RIPPERDOC_POI_KEY = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE,
@@ -140,12 +166,66 @@ public final class ModRegistries {
                     holder -> holder.is(RIPPERDOC_POI_KEY), holder -> holder.is(RIPPERDOC_POI_KEY),
                     ImmutableSet.of(), ImmutableSet.of(), null, new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>()));
 
-    public static final DeferredItem<Item> CRISTAL = ITEMS.registerSimpleItem("cristal_neural", p -> p);
+    public static final DeferredItem<Item> WAFER = ITEMS.registerSimpleItem("wafer_silicio", p -> p);
     public static final DeferredItem<Item> FIBRA = ITEMS.registerSimpleItem("fibra_sinaptica", p -> p);
     public static final DeferredItem<Item> VENTOINHA = ITEMS.registerSimpleItem("ventoinha", p -> p);
-    public static final DeferredItem<Item> NUCLEO = ITEMS.registerSimpleItem("nucleo", p -> p);
-    public static final DeferredItem<Item> SERVO = ITEMS.registerSimpleItem("servo_motor", p -> p);
     public static final DeferredItem<Item> BATERIA = ITEMS.registerSimpleItem("bateria_energia", p -> p);
+    // ---- v5.3.0: materias-primas e componentes realistas ----
+    public static final DeferredItem<Item> ALUMINIO = plain("aluminio");
+    public static final DeferredItem<Item> LITIO = plain("litio");
+    public static final DeferredItem<Item> TITANIO = plain("titanio");
+    public static final DeferredItem<Item> CROMO = plain("cromo");
+    public static final DeferredItem<Item> SILICIO = plain("silicio");
+    public static final DeferredItem<Item> BORRACHA = plain("borracha");
+    public static final DeferredItem<Item> PLASTICO = plain("plastico");
+    public static final DeferredItem<Item> CHUMBO = plain("chumbo");
+    public static final DeferredItem<Item> LIGA_CARBONO = plain("liga_carbono");
+    public static final DeferredItem<Item> CHAPA_ACO = plain("chapa_aco");
+    public static final DeferredItem<Item> BARRA_ALUMINIO = plain("barra_aluminio");
+    public static final DeferredItem<Item> PLACA_ALUMINIO = plain("placa_aluminio");
+    public static final DeferredItem<Item> BOBINA = plain("bobina");
+    public static final DeferredItem<Item> FIBRA_OPTICA = plain("fibra_optica");
+    public static final DeferredItem<Item> CONTATOR = plain("contator");
+    public static final DeferredItem<Item> TRANSFORMADOR = plain("transformador");
+    public static final DeferredItem<Item> LED = plain("led");
+    public static final DeferredItem<Item> DIODO = plain("diodo");
+    public static final DeferredItem<Item> TRANSISTOR = plain("transistor");
+    public static final DeferredItem<Item> RELE = plain("rele");
+    public static final DeferredItem<Item> FUSIVEL = plain("fusivel");
+    public static final DeferredItem<Item> SENSOR = plain("sensor");
+    public static final DeferredItem<Item> MICRO_COMPUTADOR = plain("micro_computador");
+    public static final DeferredItem<Item> AMOSTRA_BIO = plain("amostra_biologica");
+    public static final DeferredItem<Item> ROLAMENTO = plain("rolamento");
+    public static final DeferredItem<Item> MOTOR = plain("motor_inducao");
+    public static final DeferredItem<Item> COOLER = plain("cooler");
+    public static final DeferredItem<Item> TURBINA_AR = plain("turbina_ar_condensado");
+    public static final DeferredItem<Item> TURBINA_JATO = plain("turbina_jato");
+    public static final DeferredItem<Item> LATEX = plain("latex");
+    public static final DeferredItem<Item> POLIMERO = plain("polimero");
+    public static final DeferredItem<Item> PEPITA_TITANIO = plain("pepita_titanio");
+    public static final DeferredItem<Item> SILICIO_BRUTO = plain("silicio_bruto");
+    public static final DeferredItem<Item> CHUMBO_BRUTO = plain("chumbo_bruto");
+    public static final DeferredItem<Item> BAUXITA = plain("bauxita");
+    public static final DeferredItem<Item> EXTRATOR_LATEX = ITEMS.registerItem("extrator_latex", p -> new com.sandevistanmod.tool.LatexExtractor(p.durability(64)));
+    private static DeferredBlock<net.minecraft.world.level.block.Block> ore(String name, int minXp, int maxXp) {
+        return BLOCKS.registerBlock(name, p -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(minXp, maxXp), p.mapColor(net.minecraft.world.level.material.MapColor.STONE).strength(3.0f, 3.0f)
+                        .requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    }
+
+    private static DeferredItem<BlockItem> oreItem(DeferredBlock<net.minecraft.world.level.block.Block> b, String name) {
+        return ITEMS.registerItem(name, p -> new BlockItem(b.get(), p.useBlockDescriptionPrefix()));
+    }
+
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MINERIO_LITIO = ore("minerio_litio", 2, 5);
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MINERIO_TITANIO = ore("minerio_titanio", 3, 7);
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MINERIO_CHUMBO = ore("minerio_chumbo", 0, 2);
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> MINERIO_BAUXITA = ore("minerio_bauxita", 0, 2);
+    public static final DeferredItem<BlockItem> MINERIO_LITIO_ITEM = oreItem(MINERIO_LITIO, "minerio_litio");
+    public static final DeferredItem<BlockItem> MINERIO_TITANIO_ITEM = oreItem(MINERIO_TITANIO, "minerio_titanio");
+    public static final DeferredItem<BlockItem> MINERIO_CHUMBO_ITEM = oreItem(MINERIO_CHUMBO, "minerio_chumbo");
+    public static final DeferredItem<BlockItem> MINERIO_BAUXITA_ITEM = oreItem(MINERIO_BAUXITA, "minerio_bauxita");
+    public static final DeferredItem<Item> BOBINA_SUPER = plain("bobina_supercondutora");
+    public static final List<DeferredItem<Item>> NOVOS = List.of(LATEX, EXTRATOR_LATEX, POLIMERO, PEPITA_TITANIO, SILICIO_BRUTO, CHUMBO_BRUTO, BAUXITA, ALUMINIO, LITIO, TITANIO, CROMO, SILICIO, BORRACHA, PLASTICO, CHUMBO, LIGA_CARBONO, CHAPA_ACO, BARRA_ALUMINIO, PLACA_ALUMINIO, BOBINA, FIBRA_OPTICA, CONTATOR, TRANSFORMADOR, LED, DIODO, TRANSISTOR, RELE, FUSIVEL, SENSOR, MICRO_COMPUTADOR, AMOSTRA_BIO, ROLAMENTO, MOTOR, COOLER, WAFER, BOBINA_SUPER, TURBINA_AR, TURBINA_JATO);
 
     // ---- Sucata, componentes e itens de montagem (v5.0.0) ----
     private static DeferredItem<Item> plain(String name) {
@@ -153,6 +233,7 @@ public final class ModRegistries {
     }
 
     public static final DeferredItem<Item> SUCATA = plain("sucata");
+    public static final DeferredItem<Item> SINAL_ALERTA = ITEMS.registerItem("sinal_de_alerta", p -> new com.sandevistanmod.robot.AlertSignalItem(p.stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> LINGOTE_ACO = plain("lingote_aco");
     public static final DeferredItem<Item> CARBONO = plain("carbono");
     public static final DeferredItem<Item> COMP_COMUM = plain("componente_comum");
@@ -172,6 +253,8 @@ public final class ModRegistries {
     /** Pigmentos dos modelos coloridos, na mesma ordem de VARIANT_IDS (Falcon, Dynalar, Zetatech, QianT). */
     public static final List<DeferredItem<Item>> PIGMENTOS = List.of(plain("pigmento_falcon"), plain("pigmento_dynalar"),
             plain("pigmento_zetatech"), plain("pigmento_qiant"));
+    /** Pigmento verde-claro do Sandevistan Apogee (pecas base). */
+    public static final DeferredItem<Item> PIGMENTO_APOGEE = plain("pigmento_apogee");
 
     // ---- Bancadas e minerio ----
     public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS =
@@ -234,6 +317,12 @@ public final class ModRegistries {
     public static final DeferredItem<Item> TRIDENTE_CIBER = ITEMS.registerItem("tridente_ciber", com.sandevistanmod.tool.ModTools.CyTrident::new);
     public static final DeferredItem<Item> MACA_CIBER = ITEMS.registerItem("maca_ciber", com.sandevistanmod.tool.ModTools.CyMace::new);
     /** Aco: espada, picareta, machado, pa, enxada, arco, besta, tridente, maca, flecha; Ciber: os mesmos 9 sem a flecha. */
+    public static final DeferredItem<Item> ESPADA_TITANIO = ITEMS.registerItem("espada_titanio", com.sandevistanmod.tool.ModTools::titaniumSword);
+    public static final DeferredItem<Item> PICARETA_TITANIO = ITEMS.registerItem("picareta_titanio", com.sandevistanmod.tool.ModTools::titaniumPick);
+    public static final DeferredItem<Item> MACHADO_TITANIO = ITEMS.registerItem("machado_titanio", com.sandevistanmod.tool.ModTools::titaniumAxe);
+    public static final DeferredItem<Item> PA_TITANIO = ITEMS.registerItem("pa_titanio", com.sandevistanmod.tool.ModTools::titaniumShovel);
+    public static final DeferredItem<Item> ENXADA_TITANIO = ITEMS.registerItem("enxada_titanio", com.sandevistanmod.tool.ModTools::titaniumHoe);
+    public static final List<DeferredItem<Item>> FERRAMENTAS_TITANIO = List.of(ESPADA_TITANIO, PICARETA_TITANIO, MACHADO_TITANIO, PA_TITANIO, ENXADA_TITANIO);
     public static final List<DeferredItem<Item>> FERRAMENTAS_ACO = List.of(ESPADA_ACO, PICARETA_ACO, MACHADO_ACO, PA_ACO, ENXADA_ACO,
             ARCO_ACO, BESTA_ACO, TRIDENTE_ACO, MACA_ACO, FLECHA_ACO);
     public static final List<DeferredItem<Item>> FERRAMENTAS_CIBER = List.of(ESPADA_CIBER, PICARETA_CIBER, MACHADO_CIBER, PA_CIBER, ENXADA_CIBER,
@@ -321,8 +410,13 @@ public final class ModRegistries {
             out.add(ITEMS.registerItem(tierId(base, t), p -> {
                 Item.Properties pr = p;
                 if (blade) pr.durability(SandevistanData.MANTIS_MAX).repairable(repairTag("mantis_" + tier)); else pr.stacksTo(1);
-                pr.rarity(tier == 4 ? Rarity.EPIC : tier == 3 ? Rarity.RARE : Rarity.UNCOMMON);
-                if (tier == 4) pr.fireResistant();
+                if (slot == SandevistanData.EXT_SKIN) {
+                    pr.rarity(tier >= 5 ? Rarity.EPIC : tier >= 3 ? Rarity.RARE : Rarity.UNCOMMON);
+                    if (tier == 6) pr.fireResistant();
+                } else {
+                    pr.rarity(tier == 4 ? Rarity.EPIC : tier == 3 ? Rarity.RARE : Rarity.UNCOMMON);
+                    if (tier == 4) pr.fireResistant();
+                }
                 return new ExtItem(pr, slot, tier, eyeType, tip, a);
             }));
         }
@@ -334,7 +428,6 @@ public final class ModRegistries {
     public static final List<DeferredItem<ExtItem>> JETPACKS = extTiers("jetpack", SandevistanData.EXT_JET, 0, "tooltip.ext.jet", null);
     public static final List<DeferredItem<ExtItem>> IMPLANTE_XP = extTiers("implante_xp", SandevistanData.EXT_XP, 0, "tooltip.ext.xp",
             new Object[][] {{20}, {30}, {40}});
-    public static final DeferredItem<Item> BOBINA_FUSAO = plain("bobina_fusao");
     public static final DeferredItem<Item> MATRIZ_CONTENCAO = plain("matriz_contencao");
     public static final DeferredItem<Item> NUCLEO_ESTELAR = ITEMS.registerItem("nucleo_estelar",
             p -> new Item(p.rarity(Rarity.EPIC).fireResistant()));
@@ -350,6 +443,14 @@ public final class ModRegistries {
             new Object[][] {{70, 40}, {60, 35}, {50, 30}});
     public static final List<DeferredItem<ExtItem>> SCANNER = extTiers("scanner_minerios", SandevistanData.EXT_XRAY, 0, "tooltip.ext.xray",
             new Object[][] {{8, 35}, {12, 30}, {16, 25}});
+    public static final List<DeferredItem<ExtItem>> RESPIRACAO = extTiers("respiracao_aquatica", SandevistanData.EXT_BREATH, 0, "tooltip.ext.breath",
+            new Object[][] {{com.sandevistanmod.data.Tx.t("breath.x2")}, {com.sandevistanmod.data.Tx.t("breath.x5")}, {com.sandevistanmod.data.Tx.t("breath.inf")}});
+    public static final List<DeferredItem<ExtItem>> ADRENALINA = extTiers("adrenalina", SandevistanData.EXT_ADREN, 0, "tooltip.ext.adren", null);
+    public static final List<DeferredItem<ExtItem>> BOMBA_SANGUE = extTiers("bomba_de_sangue", SandevistanData.EXT_BLOOD, 0, "tooltip.ext.blood", null);
+    public static final List<DeferredItem<ExtItem>> MICRORROTORES = extTiers("microrrotores", SandevistanData.EXT_MICRO, 0, "tooltip.ext.micro", null);
+    public static final List<DeferredItem<ExtItem>> PELES = extTiers("implante_pele", SandevistanData.EXT_SKIN, 0, "tooltip.ext.skin",
+            new Object[][] {{10, 5}, {15, 6}, {20, 8}, {25, 10}, {30, 11}, {35, 12}});
+    public static final List<DeferredItem<ExtItem>> REGULADOR = extTiers("regulador_dosagem", SandevistanData.EXT_DOSE, 0, "tooltip.ext.dose", null);
     /** Pares de olhos: indice 0 Zoom, 1 Tatico, 2 Laser, 3 Visao Noturna/Termica. */
     public static final List<List<DeferredItem<ExtItem>>> OLHOS = List.of(
             extTiers("olho_zoom", SandevistanData.EXT_EYE, 1, "tooltip.ext.eye1", new Object[][] {{4}, {6}, {8}}),
@@ -379,6 +480,18 @@ public final class ModRegistries {
                 return CANHOES.get(Math.min(i, CANHOES.size() - 1)).get();
             case SandevistanData.EXT_INJECTOR:
                 return INJETORES.get(Math.min(i, INJETORES.size() - 1)).get();
+            case SandevistanData.EXT_BREATH:
+                return RESPIRACAO.get(Math.min(i, RESPIRACAO.size() - 1)).get();
+            case SandevistanData.EXT_ADREN:
+                return ADRENALINA.get(0).get();
+            case SandevistanData.EXT_BLOOD:
+                return BOMBA_SANGUE.get(0).get();
+            case SandevistanData.EXT_MICRO:
+                return MICRORROTORES.get(0).get();
+            case SandevistanData.EXT_DOSE:
+                return REGULADOR.get(0).get();
+            case SandevistanData.EXT_SKIN:
+                return PELES.get(Math.min(i, PELES.size() - 1)).get();
             default:
                 return OLHOS.get(Math.max(1, Math.min(4, eyeType)) - 1).get(Math.min(i, 2)).get();
         }
@@ -544,13 +657,16 @@ public final class ModRegistries {
                     .icon(() -> new ItemStack(SANDEVISTAN_ITEM.get()))
                     .displayItems((params, out) -> {
                         out.accept(CHIP.get());
-                        out.accept(CRISTAL.get());
                         out.accept(FIBRA.get());
                         out.accept(VENTOINHA.get());
-                        out.accept(NUCLEO.get());
-                        out.accept(SERVO.get());
+                        for (DeferredItem<Item> it : NOVOS) out.accept(it.get());
                         out.accept(BATERIA.get());
                         out.accept(CLINICA_ITEM.get());
+                        out.accept(ESTATUA_ANTIRAID_ITEM.get());
+                        out.accept(MINERIO_LITIO_ITEM.get());
+                        out.accept(MINERIO_TITANIO_ITEM.get());
+                        out.accept(MINERIO_CHUMBO_ITEM.get());
+                        out.accept(MINERIO_BAUXITA_ITEM.get());
                         out.accept(BANCADA_MONTAGEM_ITEM.get());
                         out.accept(BANCADA_MEDICINAL_ITEM.get());
                         out.accept(RECICLADOR_ITEM.get());
@@ -559,6 +675,7 @@ public final class ModRegistries {
                         for (List<DeferredItem<Item>> mods : MODULOS) for (DeferredItem<Item> it : mods) out.accept(it.get());
                         out.accept(MOD_ENCANTO.get());
                         for (DeferredItem<Item> it : FERRAMENTAS_ACO) out.accept(it.get());
+                        for (DeferredItem<Item> it : FERRAMENTAS_TITANIO) out.accept(it.get());
                         for (DeferredItem<Item> it : FERRAMENTAS_CIBER) out.accept(it.get());
                         for (DeferredItem<BlockItem> it : ENERGY_ITEMS) out.accept(it.get());
                         out.accept(CABO_ITEM.get());
@@ -572,7 +689,9 @@ public final class ModRegistries {
                         for (DeferredItem<ExtItem> it : MANTIS) out.accept(it.get());
                         for (DeferredItem<ExtItem> it : CANHOES) out.accept(it.get());
                         for (DeferredItem<ExtItem> it : INJETORES) out.accept(it.get());
-                        out.accept(BOBINA_FUSAO.get());
+                        for (DeferredItem<ExtItem> it : PELES) out.accept(it.get());
+                        for (java.util.List<DeferredItem<ExtItem>> lst : java.util.List.of(RESPIRACAO, ADRENALINA, BOMBA_SANGUE, MICRORROTORES, REGULADOR)) for (DeferredItem<ExtItem> it : lst) out.accept(it.get());
+                        out.accept(BOBINA_SUPER.get());
                         out.accept(MATRIZ_CONTENCAO.get());
                         out.accept(NUCLEO_ESTELAR.get());
                         for (List<DeferredItem<ExtItem>> eyes : OLHOS) for (DeferredItem<ExtItem> it : eyes) out.accept(it.get());
@@ -581,12 +700,15 @@ public final class ModRegistries {
                         for (DeferredItem<Item> it : List.of(SUCATA, LINGOTE_ACO, CARBONO, COMP_COMUM, COMP_MELHORADO, COMP_ALTA, ENGRENAGENS, FIOS,
                                 NUCLEO_COMP, MODULO_RAM, SOLDA, PLACA, CAPACITOR, MUSCULO, RESINA, LIGA, FLUIDO)) out.accept(it.get());
                         for (DeferredItem<Item> it : PIGMENTOS) out.accept(it.get());
+                        out.accept(PIGMENTO_APOGEE.get());
                         out.accept(NEURALINK.get());
                         out.accept(ESPINHA.get());
                         out.accept(ACELERADOR.get());
                         for (DeferredItem<Item> it : VARIANT_NEURALINK) out.accept(it.get());
                         for (DeferredItem<Item> it : VARIANT_ESPINHA) out.accept(it.get());
                         for (DeferredItem<Item> it : VARIANT_ACELERADOR) out.accept(it.get());
+                        out.accept(SINAL_ALERTA.get());
+                        for (List<DeferredItem<SandevistanItem>> lst : SANDEVISTAN_TIERS) for (DeferredItem<SandevistanItem> it : lst) out.accept(it.get());
                         for (DeferredItem<SandevistanItem> it : SANDEVISTANS) out.accept(it.get());
                         out.accept(ESTRUTURA_OSSEA.get());
                         out.accept(SISTEMA_NERVOSO.get());

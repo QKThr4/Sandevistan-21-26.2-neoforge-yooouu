@@ -325,7 +325,7 @@ public class SandevistanScreen extends Screen {
         gg.centeredText(this.font, Tx.t("tab.energy.title"), cx, y0 + 10, 0xFF33CCFF);
         int x = batX();
         int y = batY();
-        boolean has = d.batType != 0;
+        boolean has = d.batCap() > 0;
         gg.fill(x - 1, y - 1, x + 19, y + 19, has ? 0xFF33CCFF : 0xFF666666);
         gg.fill(x, y, x + 18, y + 18, 0xFF1A1E22);
         if (has) gg.item(SandevistanLogic.batteryStack(d), x + 1, y + 1);
@@ -342,11 +342,12 @@ public class SandevistanScreen extends Screen {
             gg.itemDecorations(this.font, st, px + 1, y + 1);
         }
         int cap = d.batCap();
-        float frac = cap > 0 ? d.batEnergy / (float) cap : 0f;
+        float frac = cap > 0 ? d.energyNow() / (float) cap : 0f;
         ClientOverlay.bar(gg, cx - 88, y + 40, 176, 9, frac, 0xFF33CCFF);
-        gg.centeredText(this.font, has ? Tx.t("energy.bar", d.batEnergy, cap, Math.round(frac * 100f)) : Tx.t("energy.nobattery"),
+        gg.centeredText(this.font, has ? Tx.t("energy.bar", d.energyNow(), cap, Math.round(frac * 100f)) : Tx.t("energy.nobattery"),
                 cx, y + 53, 0xFF000000 | (has ? 0xFF66DDFF : 0xFF888888));
-        gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 66, 300, 0xFF888888);
+        if (d.batCap() > 0) gg.centeredText(this.font, Tx.t("energy.split", d.batEnergy, d.batOnlyCap(), d.reactorEnergy, d.reactorCap()), cx, y + 64, 0xFF5599AA);
+        gg.textWithWordWrap(this.font, Tx.t("energy.hint"), cx - 150, y + 78, 300, 0xFF888888);
         gg.centeredText(this.font, Tx.t("ext.keys"), cx, y + 124, 0xFF777777);
     }
 
@@ -361,10 +362,14 @@ public class SandevistanScreen extends Screen {
             gg.centeredText(this.font, Tx.t("eff.none"), cx, y + 30, 0xFF999999);
             return;
         }
+        int effTop = y;
+        y -= effScroll;
+        gg.enableScissor(x - 6, effTop - 2, x + 388, y0 + 164);
         if (d.implanted) {
             var v = d.variant();
-            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant)),
-                    Tx.t("eff.sandevistan", v.slow, (int) v.seconds, Math.round(v.dodge * 100f)));
+            effect(gg, x, y, com.sandevistanmod.data.Tx.name(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant, d.stier)),
+                    d.isReflex() ? Tx.t("eff.sandevistan.reflex", v.slow, Math.round(v.dodge * 100f))
+                            : Tx.t("eff.sandevistan", v.slow, (int) d.barSeconds(), Math.round(v.dodge * 100f)));
             y += 11;
             if (d.variant == 3) {
                 effect(gg, x + 8, y, Component.empty(), Tx.t("variant.tip.zetatech"));
@@ -425,12 +430,39 @@ public class SandevistanScreen extends Screen {
                             .append(Component.literal(")")));
             y += 11;
         }
+        // implantes extras (botas, jetpack, XP, scanner, olhos, Mantis, canhao, solar, reator, injetor, pulmoes, sistema circulatorio...)
+        for (int i = 0; i < SandevistanData.EXT_COUNT; i++) {
+            if (d.ext[i] == 0) continue;
+            ItemStack st = implantStack(ImplantLayout.P + i);
+            if (st.isEmpty() || !(st.getItem() instanceof com.sandevistanmod.logic.ExtItem ei)) continue;
+            gg.text(this.font, st.getHoverName(), x, y, 0xFF55FF99);
+            y += 10;
+            for (var line : this.font.split(ei.tipComponent(), 360)) {
+                gg.text(this.font, line, x + 8, y, 0xFFCCCCCC);
+                y += 9;
+            }
+            y += 2;
+        }
+        effMax = Math.max(0, (y + effScroll) - effTop - (y0 + 164 - effTop));
+        gg.disableScissor();
         y = y0 + 168;
         float cap = d.capacity();
         gg.text(this.font, Tx.t("load.title", Math.round(cap)), x, y, cap > d.loadThreshold() ? 0xFFFFAA33 : 0xFF88FFAA);
         if (d.chipMind() > 0f) {
             gg.text(this.font, Tx.t("eff.mind", (int) d.chipMind()), x, y + 11, 0xFF55AAFF);
         }
+    }
+
+    private int effScroll;
+    private int effMax;
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (tab == 1 && effMax > 0) {
+            effScroll = Math.max(0, Math.min(effMax, effScroll - (int) Math.signum(scrollY) * 12));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private void effect(GuiGraphicsExtractor gg, int x, int y, Component name, Component desc) {

@@ -35,12 +35,17 @@ public final class ModTools {
     public static final TagKey<Item> CYBER_REPAIR =
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "repair/steel"));
 
-    // aco nao quebra obsidiana (como o ferro); Ciber quebra (como o diamante)
+    public static final TagKey<Item> TITANIUM_REPAIR =
+            TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "repair/titanium"));
+
+    /** Titanio: nivel do diamante. */
+    public static final ToolMaterial TITANIUM = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1561, 8.0f, 3.0f, 10, TITANIUM_REPAIR);
+    // aco nao quebra obsidiana (como o ferro); Ciber tem o nivel da netherite
     public static final ToolMaterial STEEL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 450, 6.5f, 2.5f, 12, STEEL_REPAIR);
     public static final ToolMaterial STEEL_MACE = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 600, 6.5f, 2.5f, 12, STEEL_REPAIR);
     // valor de encantamento 1 (a Ciber nao pode ser encantada: supportsEnchantment devolve false)
-    public static final ToolMaterial CYBER = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1561, 8.0f, 3.0f, 1, CYBER_REPAIR);
-    public static final ToolMaterial CYBER_MACE = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 2000, 8.0f, 3.0f, 1, CYBER_REPAIR);
+    public static final ToolMaterial CYBER = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2031, 9.0f, 4.0f, 1, CYBER_REPAIR);
+    public static final ToolMaterial CYBER_MACE = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2031, 9.0f, 4.0f, 1, CYBER_REPAIR);
 
     private static Item.Properties trident(Item.Properties p, int uses, double dmg) {
         return p.durability(uses).rarity(net.minecraft.world.item.Rarity.UNCOMMON)
@@ -56,6 +61,13 @@ public final class ModTools {
                         .build())
                 .component(DataComponents.TOOL, TridentItem.createToolProperties());
     }
+
+    // ---------------- Titanio ----------------
+    public static Item titaniumSword(Item.Properties p) { return new Item(p.sword(TITANIUM, 3, -2.4f)); }
+    public static Item titaniumPick(Item.Properties p) { return new Item(p.pickaxe(TITANIUM, 1.0f, -2.8f)); }
+    public static Item titaniumAxe(Item.Properties p) { return new AxeItem(TITANIUM, 6.0f, -3.1f, p); }
+    public static Item titaniumShovel(Item.Properties p) { return new ShovelItem(TITANIUM, 1.5f, -3.0f, p); }
+    public static Item titaniumHoe(Item.Properties p) { return new HoeItem(TITANIUM, -2.0f, -1.0f, p); }
 
     // ---------------- Aco ----------------
     public static Item steelSword(Item.Properties p) { return new Item(p.sword(STEEL, 3, -2.4f)); }

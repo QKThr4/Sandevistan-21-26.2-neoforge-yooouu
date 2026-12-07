@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "sandevistan:item/picareta_titanio",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7300936
+      }
+    ]
+  }
+}

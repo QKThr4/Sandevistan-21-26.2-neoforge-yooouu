@@ -67,12 +67,10 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         // ---- corpo: jetpack, reator, injetor ----
         boolean jet = (code & (1 << 20)) != 0;
         boolean reactor = (code & (1 << 24)) != 0;
-        boolean injector = (code & (1 << 27)) != 0;
-        if (jet || reactor || injector) {
+        if (jet || reactor) {
             ps.pushPose();
             m.body.translateAndRotate(ps);
             if (jet) jetpack(ps, buffer, light, chest ? 3.2f : 2.5f, fly, ageInTicks);
-            if (injector) injector(ps, buffer, light);
             if (reactor) reactor(ps, buffer, light, chest ? -3.2f : -2.0f);
             ps.popPose();
         }
@@ -117,12 +115,6 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static void reactor(PoseStack ps, SubmitNodeCollector buffer, int light, float zf) {
         bx(ps, buffer, GEAR, light, DARK, -2.6f, 0.9f, zf - 0.7f, 2.6f, 6.1f, zf + 0.2f);
         bx(ps, buffer, REACTOR, BRIGHT, FULL, -1.9f, 1.6f, zf - 0.95f, 1.9f, 5.4f, zf - 0.6f);
-    }
-
-    private static void injector(PoseStack ps, SubmitNodeCollector buffer, int light) {
-        bx(ps, buffer, GEAR, light, DARK, 4.3f, -2.6f, -1.6f, 7.3f, -0.1f, 1.6f);
-        bx(ps, buffer, GEAR, BRIGHT, CYAN, 5.0f, -3.0f, -0.8f, 6.6f, -2.6f, 0.8f);
-        bx(ps, buffer, GEAR, light, STEEL, 5.4f, -5.0f, -0.4f, 6.2f, -3.0f, 0.4f);
     }
 
     private static void mantis(PoseStack ps, SubmitNodeCollector buffer, int light, ModelPart arm, boolean right, boolean slim) {

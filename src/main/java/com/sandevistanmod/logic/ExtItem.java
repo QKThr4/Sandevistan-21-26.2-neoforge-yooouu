@@ -33,6 +33,11 @@ public class ExtItem extends Item {
 
     // Lamina Mantis: o reparo na bigorna usa a tag do tier (repairable em ModRegistries.extTiers)
 
+    /** O texto do que o implante faz (usado no item e na aba de efeitos). */
+    public Component tipComponent() {
+        return Tx.t(ChatFormatting.AQUA, tip, tipArgs);
+    }
+
     public int slot() {
         return slot;
     }
@@ -53,10 +58,12 @@ public class ExtItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Tx.t(ChatFormatting.AQUA, tip, tipArgs));
+        tooltip.accept(Tx.t(ChatFormatting.GREEN, "tooltip.1"));
+        tooltip.accept(tipComponent());
         boolean energy = slot <= SandevistanData.EXT_XRAY || (slot == SandevistanData.EXT_EYE && eyeType >= 2);
         tooltip.accept(Tx.t(ChatFormatting.GRAY, energy ? "tooltip.ext.energy" : "tooltip.ext.noenergy"));
         tooltip.accept(Tx.t(ChatFormatting.GRAY, "tooltip.ext.load", Math.round(SandevistanData.extLoad(slot, tier, eyeType))));
         tooltip.accept(Tx.t(ChatFormatting.GRAY, "tooltip.ext.use"));
+        if (SandevistanData.extNeedsNeural(slot)) tooltip.accept(Tx.t(ChatFormatting.AQUA, "tooltip.needneural"));
     }
 }

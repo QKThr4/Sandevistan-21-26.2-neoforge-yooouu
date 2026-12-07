@@ -65,6 +65,10 @@ public final class ExtLogic {
             SandevistanLogic.bar(p, Tx.t(ChatFormatting.RED, "already"));
             return;
         }
+        if (SandevistanData.extNeedsNeural(slot) && !d.neural) {
+            SandevistanLogic.bar(p, Tx.t(ChatFormatting.RED, "need.neural"));
+            return;
+        }
         boolean creative = p.getAbilities().instabuild;
         net.minecraft.world.item.Item item = ModRegistries.extItem(slot, tier, eyeType);
         int cost = SandevistanData.extCost(slot, tier, eyeType);
@@ -120,6 +124,15 @@ public final class ExtLogic {
             SandevistanLogic.bar(p, Tx.t(ChatFormatting.RED, "noimplant"));
             return;
         }
+        refundRemove(p, slot);
+        SandevistanLogic.send(p, d);
+        SandevistanLogic.bar(p, Tx.t(ChatFormatting.YELLOW, "removed"));
+        RipperdocTalk.afterRemove(p);
+    }
+
+    /** Tira o implante e devolve o item ao inventario (sem mensagens). */
+    static void refundRemove(ServerPlayer p, int slot) {
+        SandevistanData d = SandevistanData.get(p);
         ItemStack back = new ItemStack(ModRegistries.extItem(slot, d.ext[slot], d.eyeType));
         if (slot == SandevistanData.EXT_MANTIS_R || slot == SandevistanData.EXT_MANTIS_L) {
             int dur = d.mantisDur[slot == SandevistanData.EXT_MANTIS_R ? 0 : 1];
@@ -134,9 +147,6 @@ public final class ExtLogic {
             if (!d.active) p.removeEffect(MobEffects.NIGHT_VISION);
         }
         if (slot == SandevistanData.EXT_XRAY) d.xrayOn = 0f;
-        SandevistanLogic.send(p, d);
-        SandevistanLogic.bar(p, Tx.t(ChatFormatting.YELLOW, "removed"));
-        RipperdocTalk.afterRemove(p);
     }
 
     // ---------- energia ----------
@@ -152,7 +162,7 @@ public final class ExtLogic {
 
     private static boolean pay(SandevistanData d, float cost) {
         float c = cost * mult(d);
-        if (d.batEnergy < c) return false;
+        if (d.energyNow() < c) return false;
         SandevistanLogic.drainEnergy(d, c);
         return true;
     }
@@ -211,7 +221,7 @@ public final class ExtLogic {
         int shots = Math.min(n, tnt);
         if (!creative) {
             if (!d.hasEnergy()) shots = 0;
-            else shots = Math.min(shots, (int) (d.batEnergy / SandevistanData.CANNON_FE));
+            else shots = Math.min(shots, (int) (d.energyNow() / SandevistanData.CANNON_FE));
         }
         if (shots <= 0) {
             if (!auto) p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
@@ -263,12 +273,16 @@ public final class ExtLogic {
     // ---------- acoes do jogador ----------
     public static void xray(ServerPlayer p, SandevistanData d) {
         int tier = d.extTier(SandevistanData.EXT_XRAY);
-        if (tier == 0 || d.xrayCd > 0f || d.xrayOn > 0f) return;
+        if (tier == 0 || d.xrayOn > 0f) return;
+        if (d.xrayCd > 0f) {
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "xray.cd", (int) Math.ceil(d.xrayCd)));
+            return;
+        }
         if (!pay(d, 300f)) {
             p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
             return;
         }
-        d.xrayOn = 10f;
+        d.xrayOn = 20f;
         d.xrayCd = SandevistanData.XRAY_COOLDOWN[tier - 1];
         SandevistanLogic.send(p, d);
     }
@@ -284,7 +298,7 @@ public final class ExtLogic {
             if (!d.eyeOn && eye == 4 && !d.active) p.removeEffect(MobEffects.NIGHT_VISION);
             SandevistanLogic.send(p, d);
         } else if (eye == 3 && d.laserCd <= 0f && d.laserCharge <= 0f) {
-            if (d.batEnergy < 400f * mult(d)) {
+            if (d.energyNow() < 400f * mult(d)) {
                 p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
                 return;
             }
@@ -348,6 +362,9 @@ public final class ExtLogic {
         injectorTick(p, d, dt);
         flight(p, d, dt);
         glide(p, d, dt);
+        glideOne(p, d, dt);
+        circulatoryTick(p, d, dt);
+        breathTick(p, d);
         eyeTick(p, d, dt);
         laserTick(p, d, dt);
         d.useShown = Math.round(d.feRate);
@@ -356,13 +373,20 @@ public final class ExtLogic {
     /** Lamina ligada gasta energia o tempo todo (4 FE/s por lamina inteira). */
     private static void mantisTick(SandevistanData d, float dt) {
         if (!d.mantisOn) return;
+        // sem energia as laminas recolhem sozinhas e param de funcionar
+        if (!d.hasEnergy()) {
+            d.mantisOn = false;
+            return;
+        }
         int n = (d.mantisOk(0) ? 1 : 0) + (d.mantisOk(1) ? 1 : 0);
         if (n > 0) drain(d, 4f * n, dt);
     }
 
     /** Solar (so de dia, ao ar livre) e Reator Arc (sempre) recarregam a bateria; aviso unico quando a energia acaba. */
     private static void energyTick(ServerPlayer p, SandevistanData d, float dt) {
-        if (d.batType != 0) {
+        if (d.batEnergy > d.batOnlyCap()) d.batEnergy = d.batOnlyCap();
+        if (d.reactorEnergy > d.reactorCap()) d.reactorEnergy = d.reactorCap();
+        if (d.batCap() > 0) {
             float gain = 0f;
             int st = d.extTier(SandevistanData.EXT_SOLAR);
             if (st != 0) {
@@ -376,7 +400,7 @@ public final class ExtLogic {
         }
         // aviso so quando a bateria estava com energia e acabou (sem HUD piscando, so uma mensagem no chat)
         boolean has = d.hasEnergy();
-        if (d.batType == 0) {
+        if (d.batCap() == 0) {
             d.lowWarned = false;
         } else if (has) {
             d.lowWarned = true;
@@ -456,6 +480,10 @@ public final class ExtLogic {
 
     public static void toggleMantis(ServerPlayer p, SandevistanData d) {
         if (d.extTier(SandevistanData.EXT_MANTIS_R) == 0 && d.extTier(SandevistanData.EXT_MANTIS_L) == 0) return;
+        if (!d.mantisOn && !d.hasEnergy()) {
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "ext.noenergy"));
+            return;
+        }
         d.mantisOn = !d.mantisOn;
         p.sendOverlayMessage(Tx.t(d.mantisOn ? ChatFormatting.GREEN : ChatFormatting.GRAY, d.mantisOn ? "mantis.on" : "mantis.off"));
         SandevistanLogic.send(p, d);
@@ -545,9 +573,17 @@ public final class ExtLogic {
         int jt = d.extTier(SandevistanData.EXT_JET);
         boolean jet = jt != 0;
         boolean boots = d.ext[SandevistanData.EXT_BOOT_R] != 0 && d.ext[SandevistanData.EXT_BOOT_L] != 0;
-        boolean can = d.hasEnergy() && (jet || boots);
+        boolean oneBoot = !jet && !boots && (d.ext[SandevistanData.EXT_BOOT_R] != 0 || d.ext[SandevistanData.EXT_BOOT_L] != 0);
+        boolean can = d.hasEnergy() && (jet || boots || oneBoot);
         Abilities ab = p.getAbilities();
         if (can) {
+            // bota unica: o segundo pulo no ar nao voa, so planeia (sem subir)
+            if (oneBoot && ab.flying) {
+                ab.flying = false;
+                p.onUpdateAbilities();
+                if (!p.onGround() && !p.isInWater()) d.glideOne = true;
+                return;
+            }
             if (!ab.mayfly) {
                 ab.mayfly = true;
                 d.flightGranted = true;
@@ -558,7 +594,7 @@ public final class ExtLogic {
                 int bt = Math.max(1, bootTier(d));
                 // com o Sandevistan ligado o voo e mais rapido e gasta metade da energia
                 float base = jet ? SandevistanData.JET_SPEED[jt - 1] : SandevistanData.BOOT_FLY_SPEED[bt - 1];
-                float speed = d.active ? base * 1.8f : base;
+                float speed = d.active ? base * Math.max(1.8f, 1f + (d.variant().speedMult() - 1f) * 0.6f) : base;
                 if (Math.abs(ab.getFlyingSpeed() - speed) > 0.0001f) {
                     ab.setFlyingSpeed(speed);
                     p.onUpdateAbilities();
@@ -578,6 +614,137 @@ public final class ExtLogic {
             d.flightGranted = false;
             p.onUpdateAbilities();
         }
+    }
+
+    /** Bota unica: planeio curto (so desce devagar, nunca sobe), com particulas de fogo e gasto de energia. */
+    private static void glideOne(ServerPlayer p, SandevistanData d, float dt) {
+        if (!d.glideOne) return;
+        boolean one = (d.ext[SandevistanData.EXT_BOOT_R] != 0) != (d.ext[SandevistanData.EXT_BOOT_L] != 0);
+        if (!one || !d.hasEnergy() || p.onGround() || p.isInWater() || p.getAbilities().flying) {
+            d.glideOne = false;
+            d.glideOn = false;
+            return;
+        }
+        // o planeio em si (limite da velocidade de queda) roda no cliente, para nao travar o movimento
+        d.glideOn = true;
+        p.fallDistance = 0f;
+        drain(d, SandevistanData.BOOT_GLIDE_COST[Math.max(1, bootTier(d)) - 1], dt);
+    }
+
+    // ---------- Sistema circulatorio, pulmoes ----------
+    private static net.minecraft.resources.Identifier rl(String path) {
+        return net.minecraft.resources.Identifier.fromNamespaceAndPath(com.sandevistanmod.SandevistanMod.MODID, path);
+    }
+
+    /** Cada habilidade da roleta gasta 5 de Mente ATUAL: confere se tem... */
+    static boolean mindOk(ServerPlayer p, SandevistanData d) {
+        if (p.isCreative() || d.mind >= SandevistanData.WHEEL_COST) return true;
+        p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "mind.low"));
+        return false;
+    }
+
+    /** ...e gasta. */
+    static void spendMind(ServerPlayer p, SandevistanData d) {
+        if (!p.isCreative()) d.useMind(SandevistanData.WHEEL_COST);
+    }
+
+    static boolean payMind(ServerPlayer p, SandevistanData d) {
+        if (!mindOk(p, d)) return false;
+        spendMind(p, d);
+        return true;
+    }
+
+    public static void adrenaline(ServerPlayer p, SandevistanData d) {
+        if (d.extTier(SandevistanData.EXT_ADREN) == 0) return;
+        if (d.adrT > 0f || d.adrCd > 0f) {
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "adren.cd", (int) Math.ceil(d.adrT > 0f ? d.adrT : d.adrCd)));
+            return;
+        }
+        if (!payMind(p, d)) return;
+        d.adrT = SandevistanData.ADREN_TIME;
+        p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "adren.on"));
+        p.level().playSound(null, p.blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
+    }
+
+    public static void bloodPump(ServerPlayer p, SandevistanData d) {
+        if (d.extTier(SandevistanData.EXT_BLOOD) == 0) return;
+        if (d.bloodCd > 0f) {
+            p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "blood.cd", (int) Math.ceil(d.bloodCd)));
+            return;
+        }
+        if (!payMind(p, d)) return;
+        d.bloodT = SandevistanData.BLOOD_TIME;
+        d.bloodCd = SandevistanData.BLOOD_COOLDOWN;
+        d.bloodAcc = 0f;
+        p.sendOverlayMessage(Tx.t(ChatFormatting.RED, "blood.on"));
+        p.level().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0f, 1.0f);
+    }
+
+    private static void circulatoryTick(ServerPlayer p, SandevistanData d, float dt) {
+        boolean adren = d.extTier(SandevistanData.EXT_ADREN) != 0;
+        if (!adren) {
+            d.adrT = 0f;
+            d.adrCd = 0f;
+        }
+        if (d.adrT > 0f) {
+            d.adrT -= dt;
+            if (d.adrT <= 0f) {
+                d.adrT = 0f;
+                d.adrCd = SandevistanData.ADREN_COOLDOWN;
+                p.sendOverlayMessage(Tx.t(ChatFormatting.GRAY, "adren.off"));
+            }
+        } else if (d.adrCd > 0f) {
+            d.adrCd = Math.max(0f, d.adrCd - dt);
+        }
+        // Velocidade II (+40%) e Forca I (+3) como atributos: nao ocupam o efeito de pocao
+        boolean on = adren && d.adrT > 0f;
+        d.adrOn = on;
+        SandevistanLogic.setMod(p, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, rl("adren_speed"), 0.4,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, on);
+        SandevistanLogic.setMod(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, rl("adren_str"), 3.0,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE, on);
+
+        if (d.extTier(SandevistanData.EXT_BLOOD) == 0) {
+            d.bloodT = 0f;
+            d.bloodCd = 0f;
+        } else if (d.bloodCd > 0f) {
+            d.bloodCd = Math.max(0f, d.bloodCd - dt);
+        }
+        if (d.bloodT > 0f) {
+            d.bloodT -= dt;
+            d.bloodAcc += dt;
+            // Regeneracao II: 1 de vida a cada 1,25 s
+            while (d.bloodAcc >= 1.25f) {
+                d.bloodAcc -= 1.25f;
+                p.heal(1f);
+            }
+            if (d.bloodT <= 0f) d.bloodT = 0f;
+        }
+        SandevistanLogic.setMod(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, rl("micro_rotors"),
+                SandevistanData.ATTACK_SPEED_MICRO,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,
+                d.extTier(SandevistanData.EXT_MICRO) != 0);
+    }
+
+    /** Respiracao Aquatica: ar dura 2x / 5x mais (tier I / II) ou nunca acaba (tier III). */
+    private static void breathTick(ServerPlayer p, SandevistanData d) {
+        int t = d.extTier(SandevistanData.EXT_BREATH);
+        if (t == 0) {
+            d.lastAir = -999;
+            d.airAcc = 0;
+            return;
+        }
+        int air = p.getAirSupply();
+        if (t >= 3) {
+            if (air < p.getMaxAirSupply()) p.setAirSupply(p.getMaxAirSupply());
+        } else if (d.lastAir != -999 && air < d.lastAir) {
+            int mult = SandevistanData.BREATH_MULT[t - 1];
+            d.airAcc += d.lastAir - air;
+            int real = d.airAcc / mult;
+            d.airAcc %= mult;
+            p.setAirSupply(d.lastAir - real);
+        }
+        d.lastAir = p.getAirSupply();
     }
 
     /** Botas: planar ao cair de longe (efeito de queda lenta), gastando energia. */

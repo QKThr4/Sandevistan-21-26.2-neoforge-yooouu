@@ -19,6 +19,10 @@ public final class ToolClient {
         @SubscribeEvent
         public static void tip(ItemTooltipEvent e) {
             ItemStack st = e.getItemStack();
+            if (st.is(com.sandevistanmod.registry.ModRegistries.ESTATUA_ANTIRAID_ITEM.get())) {
+                e.getToolTip().add(Tx.t(ChatFormatting.GRAY, "tooltip.estatua_antiraid"));
+                return;
+            }
             if (!ToolMods.isModTool(st)) return;
             int used = 0;
             for (int m : ToolMods.getMods(st)) if (m > 0) used++;

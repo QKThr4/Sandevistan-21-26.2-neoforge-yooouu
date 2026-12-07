@@ -60,6 +60,15 @@ public final class ModEvents {
         }
     }
 
+    /** Implante de pele: reduz o dano recebido (nao reduz dano que ignora tudo, como o vazio e /kill). */
+    @SubscribeEvent
+    public static void skinResist(LivingIncomingDamageEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp) || e.getAmount() <= 0f) return;
+        int t = SandevistanData.get(sp).extTier(SandevistanData.EXT_SKIN);
+        if (t <= 0 || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        e.setAmount(e.getAmount() * (1f - SandevistanData.SKIN_RESIST[t - 1]));
+    }
+
     /** Durabilidade dos chips: Artes Marciais perde 1 por golpe, Supressao de Dor 1 por dano recebido. */
     @SubscribeEvent
     public static void chipDamage(LivingIncomingDamageEvent e) {
@@ -113,6 +122,22 @@ public final class ModEvents {
         if (e.getEntity() instanceof ServerPlayer sp && SandevistanData.get(sp).heart) {
             SandevistanData hd = SandevistanData.get(sp);
             e.setAmount(e.getAmount() * (1f + (float) SandevistanData.at(SandevistanData.HEART_HEAL, hd.tierOf(SandevistanData.SLOT_HEART))));
+        }
+    }
+
+    /** Sandevistan T1/T2: o reflexo anula o PRIMEIRO golpe e liga o implante por 3 a 8 s (depois o dano volta ao normal). */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void reflex(LivingIncomingDamageEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && SandevistanLogic.tryReflex(sp, e.getSource())) {
+            e.setCanceled(true);
+        }
+    }
+
+    /** Regulador de Dosagem: toda cura rende 30% a mais (soma com o Coracao de Ferro). */
+    @SubscribeEvent
+    public static void doseHeal(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) {
+        if (e.getEntity() instanceof ServerPlayer sp && SandevistanData.get(sp).ext[SandevistanData.EXT_DOSE] != 0) {
+            e.setAmount(e.getAmount() * (1f + SandevistanData.DOSE_BONUS));
         }
     }
 

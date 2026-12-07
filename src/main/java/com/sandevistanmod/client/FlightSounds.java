@@ -79,6 +79,8 @@ public final class FlightSounds {
                 Entry en = MAP.get(id);
                 boolean jet = ClientState.bit(id, 20);
                 if (fly) fire(mc, pl, jet, ClientState.bit(id, 21), ClientState.bit(id, 22));
+                else if (ClientState.bit(id, 30)) fire(mc, pl, false, ClientState.bit(id, 21), ClientState.bit(id, 22));
+                if (ClientState.bit(id, 29)) smoke(mc, pl);
                 if (fly && en == null) {
                     en = new Entry();
                     en.startTick = now;
@@ -119,10 +121,36 @@ public final class FlightSounds {
         }
         for (int k = -1; k <= 1; k += 2) {
             if ((k < 0 ? bootR : bootL)) {
-                double x = pl.getX() + rx * 0.12 * k;
-                double z = pl.getZ() + rz * 0.12 * k;
-                mc.level.addParticle(ParticleTypes.FLAME, x, pl.getY() + 0.05, z, (r.nextDouble() - 0.5) * 0.03, -0.14, (r.nextDouble() - 0.5) * 0.03);
+                // segue o pe: a perna balanca com a animacao de andar (pivo a 0,75 do chao)
+                double th = Math.cos(pl.walkAnimation.position() * 0.6662 + (k < 0 ? 0.0 : Math.PI)) * 1.4 * pl.walkAnimation.speed();
+                double fwd = -0.75 * Math.sin(th);
+                double x = pl.getX() + rx * 0.12 * k + fx * fwd;
+                double z = pl.getZ() + rz * 0.12 * k + fz * fwd;
+                double y = pl.getY() + 0.75 - 0.75 * Math.cos(th) + 0.05;
+                net.minecraft.client.particle.Particle fp = mc.particleEngine.createParticle(ParticleTypes.FLAME, x, y, z,
+                        (r.nextDouble() - 0.5) * 0.03, -0.14, (r.nextDouble() - 0.5) * 0.03);
+                if (fp != null) {
+                    // vida curta: nao empilha numa coluna/bloco laranja que sobe e desce
+                    fp.setLifetime(4 + r.nextInt(3));
+                    fp.scale(0.75f);
+                }
             }
+        }
+    }
+
+    /** Fumaca branca atras da placa do Sandevistan: so sobe, dura 1 s, sem ir pros lados. */
+    private static void smoke(Minecraft mc, AbstractClientPlayer pl) {
+        RandomSource r = pl.getRandom();
+        if (r.nextInt(3) != 0) return;
+        double yaw = Math.toRadians(pl.yBodyRot);
+        double x = pl.getX() + Math.sin(yaw) * 0.1;
+        double z = pl.getZ() - Math.cos(yaw) * 0.1;
+        double y = pl.getY() + 0.7 + r.nextDouble() * 0.7;
+        net.minecraft.core.particles.DustParticleOptions o = new net.minecraft.core.particles.DustParticleOptions(0xFFFFFF, 0.675f);
+        net.minecraft.client.particle.Particle p = mc.particleEngine.createParticle(o, x, y, z, 0, 0, 0);
+        if (p != null) {
+            p.setLifetime(20);
+            p.setParticleSpeed(0, 0.03, 0);
         }
     }
 

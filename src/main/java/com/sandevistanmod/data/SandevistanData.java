@@ -219,7 +219,59 @@ public class SandevistanData implements ValueIOSerializable {
     public final float[] chipLoad = new float[2];
 
     public boolean active;
+    /** Mente ATUAL (regenera 1 a cada 5 s; a habilidade da roleta gasta 5, superaquecer gasta 1 a cada 3 s). */
     public float mind = MAX_MIND;
+    /** Tier do Sandevistan implantado (1 a 4): T1/T2 so por reflexo, T3 8 s e T4 12 s de barra. */
+    public int stier = 4;
+    /** Barra do Sandevistan (0 a 1) de T3/T4; superaquecido ate encher de novo depois de zerar (e sempre na recarga do reflexo). */
+    public float sand = 1f;
+    public boolean ovh;
+    /** Reflexo (T1/T2): ligado por reflexo, tempo restante (s) e recarga (s). */
+    public boolean reflex;
+    public float reflexT;
+    public float reflexCd;
+    public transient float heatT;
+    /** Mente atual gasta ainda nao convertida em insanidade (50 de Mente = +5 de insanidade) e relogio do gasto por segundo ligado. */
+    public transient float mindAcc;
+    public transient float mindDrainT;
+    /** Adrenalina ligada (sincronizada para a borda da tela) e planeio da bota unica (sincronizado para o cliente planar sem travar). */
+    public boolean adrOn;
+    public boolean glideOn;
+
+    /** Gasta Mente atual (nao passa de 0) e soma no contador que vira insanidade. */
+    public void useMind(float amount) {
+        float real = Math.min(Math.max(0f, amount), mind);
+        mind -= real;
+        mindAcc += real;
+    }
+    public transient float smokeT;
+    public static final float[] BAR_SECONDS = {0f, 0f, 8f, 12f};
+    public static final float[] REFLEX_COOLDOWN = {30f, 25f};
+    public static final float REFLEX_MIN = 4f;
+    public static final float REFLEX_MAX = 8f;
+    /** Seconds per 1 current Mind regenerated; seconds per 1 Mind lost overheating; Mind cost of a wheel ability. */
+    public static final float MIND_REGEN_PERIOD = 5f;
+    public static final float HEAT_PERIOD = 3f;
+    public static final float WHEEL_COST = 5f;
+    private static final float[][] SAND_LOAD = {
+            {20f, 23f, 25f, 27f}, {18f, 20f, 22f, 25f}, {15f, 17f, 18f, 20f}, {12f, 14f, 16f, 18f}, {10f, 12f, 14f, 16f}};
+
+    public static float sandLoad(int variant, int tier) {
+        return SAND_LOAD[Math.max(0, Math.min(4, variant))][Math.max(1, Math.min(4, tier)) - 1];
+    }
+
+    public boolean isReflex() {
+        return implanted && stier <= 2;
+    }
+
+    public float barSeconds() {
+        return BAR_SECONDS[Math.max(2, Math.min(3, stier - 1))];
+    }
+
+    /** Superaquecido: em recarga do reflexo ou com a barra do T3/T4 vazia esperando encher. */
+    public boolean heated() {
+        return implanted && (isReflex() ? reflexCd > 0f && !reflex : ovh);
+    }
     /** Ciberpsicose (0 a 300; 100 = limite da barra) e Mente Boa restante (segundos reais). */
     public float psy;
     /** Insanidade (0 a 100): sobe com a Carga Cibernetica alta e com o uso do Sandevistan; a partir de 20% ela sobe a ciberpsicose. */
@@ -272,6 +324,15 @@ public class SandevistanData implements ValueIOSerializable {
         return p.getData(ModRegistries.SANDEVISTAN);
     }
 
+    /** Implantes comandados pela mente: so funcionam (e so podem ser implantados) com o Link Neural. */
+    public static boolean extNeedsNeural(int e) {
+        return switch (e) {
+            case EXT_BOOT_R, EXT_BOOT_L, EXT_JET, EXT_XRAY, EXT_EYE, EXT_MANTIS_R, EXT_MANTIS_L, EXT_CANNON_R, EXT_CANNON_L,
+                    EXT_BREATH, EXT_ADREN, EXT_BLOOD, EXT_MICRO, EXT_DOSE -> true;
+            default -> false;
+        };
+    }
+
     public boolean has(int slot) {
         return switch (slot) {
             case SLOT_BACK -> implanted;
@@ -287,11 +348,20 @@ public class SandevistanData implements ValueIOSerializable {
     }
 
     public int tierOf(int slot) {
+        if (slot == SLOT_BACK) return Math.max(1, Math.min(4, stier));
         return slot >= 0 && slot < SLOT_COUNT && slotHasTiers(slot) ? clampTier(tier[slot]) : 1;
     }
 
     public void set(int slot, boolean value, int newTier) {
         set(slot, value);
+        if (slot == SLOT_BACK) {
+            stier = value ? Math.max(1, Math.min(4, newTier)) : 4;
+            sand = 1f;
+            ovh = false;
+            reflex = false;
+            reflexT = 0f;
+            reflexCd = 0f;
+        }
         tier[slot] = value && slotHasTiers(slot) ? clampTier(newTier) : 1;
     }
 
@@ -316,7 +386,7 @@ public class SandevistanData implements ValueIOSerializable {
 
     /** Sintomas da Mente baixa: 0 nenhum, 1 abaixo de 60%, 2 abaixo de 30%, 3 abaixo de 10%. */
     public int lowTier() {
-        float m = permMind();
+        float m = Math.min(permMind(), mind);
         return m < 10f ? 3 : m < 30f ? 2 : m < 60f ? 1 : 0;
     }
 
@@ -352,7 +422,7 @@ public class SandevistanData implements ValueIOSerializable {
 
     /** Carga Cibernetica (%): Sandevistan 10 a 30 (pelo modelo), cada braco 10, cada chip 5, osso e nervos 5, Link Neural 0. */
     public float capacity() {
-        float sum = implanted ? variant().load : 0f;
+        float sum = implanted ? sandLoad(variant, stier) : 0f;
         for (int i = 0; i < 2; i++) if (chip[i] != 0) sum += chipLoadOf(chip[i]);
         for (int s = 1; s < SLOT_COUNT; s++) if (has(s)) sum += loadOf(s, tierOf(s));
         for (int s = 0; s < EXT_COUNT; s++) if (ext[s] != 0) sum += extLoad(s, ext[s], eyeType);
@@ -395,7 +465,7 @@ public class SandevistanData implements ValueIOSerializable {
 
     /** Segundos reais restantes de uso com a Mente atual. */
     public int secondsLeft() {
-        return Math.max(0, (int) Math.ceil(mind / (MAX_MIND / variant().seconds)));
+        return Math.max(0, (int) Math.ceil(sand * barSeconds()));
     }
 
     /**
@@ -409,8 +479,9 @@ public class SandevistanData implements ValueIOSerializable {
                 | (armR ? 1 << 10 : 0) | (armL ? 1 << 11 : 0) | (neural ? 1 << 12 : 0) | (armsVisible ? 1 << 13 : 0)
                 | ((variant & 7) << 14) | (legR ? 1 << 17 : 0) | (legL ? 1 << 18 : 0) | (legsVisible ? 1 << 19 : 0)
                 | (ext[EXT_JET] != 0 ? 1 << 20 : 0) | (ext[EXT_BOOT_R] != 0 ? 1 << 21 : 0) | (ext[EXT_BOOT_L] != 0 ? 1 << 22 : 0)
-                | (ext[EXT_SOLAR] != 0 ? 1 << 23 : 0) | (ext[EXT_REACTOR] != 0 ? 1 << 24 : 0) | (mantisOk(0) && mantisOn ? 1 << 25 : 0)
-                | (mantisOk(1) && mantisOn ? 1 << 26 : 0) | (ext[EXT_INJECTOR] != 0 ? 1 << 27 : 0) | (flyingNow ? 1 << 28 : 0);
+                | (ext[EXT_SOLAR] != 0 ? 1 << 23 : 0) | (ext[EXT_REACTOR] != 0 ? 1 << 24 : 0) | (mantisOk(0) && mantisOn && hasEnergy() ? 1 << 25 : 0)
+                | (mantisOk(1) && mantisOn && hasEnergy() ? 1 << 26 : 0) | (ext[EXT_INJECTOR] != 0 ? 1 << 27 : 0) | (flyingNow ? 1 << 28 : 0)
+                | (heated() && !active ? 1 << 29 : 0) | (glideOn ? 1 << 30 : 0);
     }
 
     /** Muda quando algo que o cliente precisa ver mudou (usado para decidir se reenvia os dados). */
@@ -423,6 +494,9 @@ public class SandevistanData implements ValueIOSerializable {
         h = h * 31L + (psychotic ? 1 : 0);
         h = h * 31L + (blind ? 1 : 0);
         h = h * 31L + (long) Math.floor(mindLost);
+        h = h * 31L + stier * 3L + (ovh ? 1 : 0) + (reflex ? 5 : 0) + (reflexCd > 0f ? 7 : 0);
+        h = h * 31L + (long) Math.floor(sand * 100f);
+        h = h * 31L + (adrOn ? 1 : 0) + (glideOn ? 2 : 0);
         h = h * 31L + (implanted ? 1 : 0) + (armR ? 2 : 0) + (armL ? 4 : 0) + (neural ? 8 : 0) + (armsVisible ? 16 : 0)
                 + (bone ? 32 : 0) + (nerve ? 64 : 0) + (heart ? 128 : 0) + (legR ? 256 : 0) + (legL ? 512 : 0) + (legsVisible ? 2048 : 0) + variant * 4096L;
         for (int i = 0; i < 2; i++) {
@@ -443,7 +517,7 @@ public class SandevistanData implements ValueIOSerializable {
         h = h * 31L + (eyeOn ? 1 : 0);
         h = h * 31L + (long) Math.ceil(xrayOn);
         h = h * 31L + batType;
-        h = h * 31L + (batType == 0 ? 0 : batEnergy * 200L / BAT_CAP[batType]);
+        h = h * 31L + (batCap() == 0 ? 0 : energyNow() * 200L / batCap());
         h = h * 31L + doses.size();
         for (float[] ds : doses) h = h * 31L + (long) Math.ceil(ds[0]);
         return h;
@@ -463,7 +537,15 @@ public class SandevistanData implements ValueIOSerializable {
     public static final int EXT_INJECTOR = 10;
     public static final int EXT_CANNON_R = 11;
     public static final int EXT_CANNON_L = 12;
-    public static final int EXT_COUNT = 13;
+    /** Respiracao Aquatica (pulmoes), Adrenalina, Bomba de Sangue, Microrotores e Regulador de Dosagem (sistema circulatorio). */
+    public static final int EXT_BREATH = 13;
+    public static final int EXT_ADREN = 14;
+    public static final int EXT_BLOOD = 15;
+    public static final int EXT_MICRO = 16;
+    public static final int EXT_DOSE = 17;
+    /** Implante de pele (6 tiers de material): reduz o dano recebido. */
+    public static final int EXT_SKIN = 18;
+    public static final int EXT_COUNT = 19;
     /** 0 = vazio; senao o tier (1 a 4) do implante naquele encaixe. */
     public final int[] ext = new int[EXT_COUNT];
     /** Tipo do par de olhos: 1 Zoom, 2 Tatico, 3 Laser, 4 Visao Noturna/Termica (0 sem olhos). */
@@ -491,13 +573,15 @@ public class SandevistanData implements ValueIOSerializable {
     }
 
     /** Tier maximo dos implantes extras: so Jetpack, Reator Arc e Laminas Mantis chegam ao tier IV. */
-    public static final int MAX_EXT_TIER = 4;
+    public static final int MAX_EXT_TIER = 6;
 
     public static int clampExtTier(int t) {
         return Math.max(1, Math.min(MAX_EXT_TIER, t));
     }
 
     public static int maxExtTier(int slot) {
+        if (slot == EXT_ADREN || slot == EXT_BLOOD || slot == EXT_MICRO || slot == EXT_DOSE) return 1;
+        if (slot == EXT_SKIN) return 6;
         return slot == EXT_JET || slot == EXT_REACTOR || slot == EXT_MANTIS_R || slot == EXT_MANTIS_L ? 4 : 3;
     }
 
@@ -512,13 +596,18 @@ public class SandevistanData implements ValueIOSerializable {
     public static final int[] XRAY_RADIUS = {8, 12, 16};
     public static final float[] XRAY_COOLDOWN = {35f, 30f, 25f};
     public static final float[] ZOOM_MAX = {8f, 12f, 16f};
+    /** Pele de Ferro, Chumbo, Aco, Diamante, Titanio e Netherite: resistencia a dano e carga (em % da carga maxima (100)). */
+    public static final float[] SKIN_RESIST = {0.10f, 0.15f, 0.20f, 0.25f, 0.30f, 0.35f};
+    public static final int[] SKIN_LOAD_PCT = {5, 6, 8, 10, 11, 12};
     public static final int[] TACTICAL_RANGE = {24, 32, 48};
     public static final float[] LASER_DAMAGE = {7f, 8f, 9f};
     public static final float[] LASER_CHARGE = {1.5f, 1.2f, 0.9f};
     public static final int[] VISION_RANGE = {16, 24, 32};
     private static final float[][] EXT_LOAD = {{3f, 4f, 5f, 5f}, {3f, 4f, 5f, 5f}, {7f, 8f, 10f, 13f}, {2f, 3f, 4f, 4f}, {4f, 5f, 6f, 6f},
             {0f, 0f, 0f, 0f}, {2f, 3f, 4f, 4f}, {7f, 8f, 10f, 13f}, {6f, 7f, 8f, 9f}, {6f, 7f, 8f, 9f}, {2f, 3f, 4f, 4f},
-            {8f, 9f, 9f, 9f}, {8f, 9f, 9f, 9f}};
+            {8f, 9f, 9f, 9f}, {8f, 9f, 9f, 9f},
+            {4f, 6f, 8f, 8f}, {3f, 3f, 3f, 3f}, {3f, 3f, 3f, 3f}, {5f, 5f, 5f, 5f}, {7f, 7f, 7f, 7f},
+            {5f, 6f, 8f, 10f, 11f, 12f}};
     private static final float[][] EYE_LOAD = {{2f, 2f, 3f, 3f}, {4f, 4f, 4f, 4f}, {4f, 5f, 6f, 6f}, {3f, 4f, 4f, 4f}};
     private static final int[][] EXT_COST = {{10, 14, 18, 18}, {10, 14, 18, 18}, {16, 22, 28, 64}, {8, 12, 16, 16}, {10, 14, 18, 18},
             {0, 0, 0, 0}, {10, 14, 18, 18}, {30, 40, 50, 120}, {14, 18, 22, 48}, {14, 18, 22, 48}, {10, 14, 18, 18}};
@@ -565,6 +654,23 @@ public class SandevistanData implements ValueIOSerializable {
     public static final float[] CANNON_SPEED = {1.4f, 2.0f, 2.6f};
     public static final float CANNON_FE = 400f;
     public transient float cannonCd;
+    /** Adrenalina: tempo restante (s) e recarga; Bomba de Sangue: tempo, recarga e acumulador de cura; Respiracao: ar anterior. */
+    public static final float ADREN_TIME = 20f;
+    public static final float ADREN_COOLDOWN = 60f;
+    public static final float BLOOD_TIME = 5f;
+    public static final float BLOOD_COOLDOWN = 60f;
+    public static final float ATTACK_SPEED_MICRO = 0.15f;
+    public static final float DOSE_BONUS = 0.30f;
+    public static final int[] BREATH_MULT = {2, 5};
+    public transient float adrT;
+    public transient float adrCd;
+    public transient float bloodT;
+    public transient float bloodCd;
+    public transient float bloodAcc;
+    public transient int lastAir = -999;
+    public transient int airAcc;
+    /** Bota unica: planando (pulou duas vezes no ar). */
+    public transient boolean glideOne;
     public transient float solarFrac;
 
     /** Carga Cibernetica de um implante extra (o par de olhos depende do tipo). */
@@ -581,7 +687,7 @@ public class SandevistanData implements ValueIOSerializable {
 
     /** Preco em esmeraldas de um implante de corpo: igual a sua Carga (Link Neural custa 1). */
     public static int slotPrice(int slot, int variant, int tier) {
-        float l = slot == SLOT_BACK ? SandevistanVariant.of(variant).load : loadOf(slot, tier);
+        float l = slot == SLOT_BACK ? sandLoad(variant, tier) : loadOf(slot, tier);
         return Math.max(1, Math.round(l));
     }
 
@@ -608,12 +714,34 @@ public class SandevistanData implements ValueIOSerializable {
     public transient float feRate;
     public int useShown;
 
+    /** Armazenamento proprio do Reator Arc por tier (FE): so vale quando NAO ha bateria implantada; ele continua gerando. */
+    public static final int[] REACTOR_CAP = {1500, 3000, 4500, 6000};
+
+    public int reactorCap() {
+        int t = extTier(EXT_REACTOR);
+        return t == 0 ? 0 : REACTOR_CAP[Math.min(3, t - 1)];
+    }
+
+    /** Energia propria do Reator Arc: reserva extra usada quando a bateria normal acaba (ou nao existe); nao some ao trocar de bateria. */
+    public int reactorEnergy;
+
+    /** Capacidade so da bateria implantada. */
+    public int batOnlyCap() {
+        return batType != 0 ? BAT_CAP[Math.max(0, Math.min(BAT_TYPES, batType))] : 0;
+    }
+
+    /** Capacidade total: bateria + reserva do Reator. */
     public int batCap() {
-        return BAT_CAP[Math.max(0, Math.min(BAT_TYPES, batType))];
+        return batOnlyCap() + reactorCap();
+    }
+
+    /** Energia total disponivel: bateria + reserva do Reator. */
+    public int energyNow() {
+        return batEnergy + reactorEnergy;
     }
 
     public boolean hasEnergy() {
-        return batType != 0 && batEnergy > 0;
+        return batCap() > 0 && energyNow() > 0;
     }
 
     /** Copia para um CompoundTag (usado na rede: SyncPayload leva o NBT). */
@@ -650,6 +778,12 @@ public class SandevistanData implements ValueIOSerializable {
         t.putFloat("chipl1", chipLoad[1]);
         t.putBoolean("active", active);
         t.putFloat("mind", mind);
+        t.putInt("stier", stier);
+        t.putFloat("sand", sand);
+        t.putBoolean("ovh", ovh);
+        t.putFloat("rcd", reflexCd);
+        t.putBoolean("adrn", adrOn);
+        t.putBoolean("glide", glideOn);
         t.putFloat("psy", psy);
         t.putFloat("ins", ins);
         t.putFloat("inscalm", insCalm);
@@ -657,6 +791,7 @@ public class SandevistanData implements ValueIOSerializable {
         t.putFloat("lost", mindLost);
         t.putInt("bat", batType);
         t.putInt("bate", batEnergy);
+        t.putInt("reac", reactorEnergy);
         t.putIntArray("ext", ext.clone());
         t.putInt("eyet", eyeType);
         t.putBoolean("injon", injOn);
@@ -714,15 +849,29 @@ public class SandevistanData implements ValueIOSerializable {
         }
         active = t.getBooleanOr("active", false);
         mind = t.getFloatOr("mind", MAX_MIND);
+        stier = Math.max(1, Math.min(4, t.getIntOr("stier", 4)));
+        sand = Math.max(0f, Math.min(1f, t.getFloatOr("sand", 1f)));
+        ovh = t.getBooleanOr("ovh", false);
+        reflexCd = Math.max(0f, t.getFloatOr("rcd", 0f));
+        adrOn = t.getBooleanOr("adrn", false);
+        glideOn = t.getBooleanOr("glide", false);
         psy = t.getFloatOr("psy", 0f);
         ins = Math.max(0f, Math.min(100f, t.getFloatOr("ins", 0f)));
         insCalm = Math.max(0f, t.getFloatOr("inscalm", 0f));
         insRate = Math.max(1f, t.getFloatOr("insr", 1f));
         mindLost = Math.max(0f, Math.min(MAX_MIND, t.getFloatOr("lost", 0f)));
         batType = Math.max(0, Math.min(BAT_TYPES, t.getIntOr("bat", 0)));
-        batEnergy = batType == 0 ? 0 : Math.max(0, Math.min(BAT_CAP[batType], t.getIntOr("bate", 0)));
+        batEnergy = Math.max(0, t.getIntOr("bate", 0));
         int[] ex = t.getIntArray("ext").orElse(new int[0]);
         for (int i = 0; i < EXT_COUNT; i++) ext[i] = i < ex.length ? Math.max(0, Math.min(maxExtTier(i), ex[i])) : 0;
+        reactorEnergy = t.contains("reac") ? Math.max(0, t.getIntOr("reac", 0)) : 0;
+        if (!t.contains("reac") && batType == 0) {
+            // dados antigos: a energia do reator ficava no campo da bateria
+            reactorEnergy = batEnergy;
+            batEnergy = 0;
+        }
+        batEnergy = Math.min(batEnergy, batOnlyCap());
+        reactorEnergy = Math.min(reactorEnergy, reactorCap());
         eyeType = ext[EXT_EYE] == 0 ? 0 : Math.max(1, Math.min(4, t.getIntOr("eyet", 0)));
         eyeOn = t.getBooleanOr("eyeon", false) && eyeType >= 2;
         injOn = t.getBooleanOr("injon", true);

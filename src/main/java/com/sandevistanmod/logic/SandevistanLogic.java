@@ -58,8 +58,8 @@ public final class SandevistanLogic {
             b = new Boost[] {
                     new Boost(Attributes.JUMP_STRENGTH, rl("jump"), v.jumpAdd(), AttributeModifier.Operation.ADD_VALUE),
                     new Boost(Attributes.GRAVITY, rl("gravity"), v.gravityAdd(), AttributeModifier.Operation.ADD_VALUE),
-                    new Boost(Attributes.ATTACK_SPEED, rl("attack_speed"), v.attackSpeedAdd(),
-                            AttributeModifier.Operation.ADD_VALUE),
+                    new Boost(Attributes.ATTACK_SPEED, rl("attack_speed"), v.factor() - 1.0,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                     new Boost(Attributes.BLOCK_BREAK_SPEED, rl("break_speed"), v.speedMult() - 1.0,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
                     // rapido tambem na agua, debaixo dagua, agachado e em blocos que atrasam (alma de areia, mel)
@@ -152,6 +152,7 @@ public final class SandevistanLogic {
 
     /** Item do implante do encaixe no tier dado (1 a 3); nas costas e no Link Neural nao ha tiers. */
     public static net.minecraft.world.item.Item implantItem(int slot, int variant, int tier) {
+        if (slot == SandevistanData.SLOT_BACK) return ModRegistries.sandevistanItem(variant, tier);
         net.minecraft.world.item.Item t = ModRegistries.tierImplant(slot, tier);
         return t != null ? t : implantItem(slot, variant);
     }
@@ -219,8 +220,8 @@ public final class SandevistanLogic {
     /** Acoes vindas da tela do Ripperdoc: 1 implantar, 2 remover, 3 comprar Estabilizador, 4 comprar Imunossupressor. */
     public static final int STABILIZER_PRICE = 10;
     public static final int IMMUNO_PRICE = 8;
-    public static final int PILL_PRICE = 8;
-    public static final int PILL_COUNT = 4;
+    public static final int PILL_PRICE = 4;
+    public static final int PILL_COUNT = 2;
 
     /** Acoes: 1/2 implantar/remover o Sandevistan, 3/4 loja, 10+encaixe implantar, 20+encaixe remover. */
     public static void doctorAction(ServerPlayer p, int action) {
@@ -278,6 +279,10 @@ public final class SandevistanLogic {
             bar(p, Tx.t(ChatFormatting.RED, "already"));
             return false;
         }
+        if (slot == SandevistanData.SLOT_BACK && !d.neural) {
+            bar(p, Tx.t(ChatFormatting.RED, "need.neural"));
+            return false;
+        }
         boolean creative = p.getAbilities().instabuild;
         net.minecraft.world.item.Item item = implantItem(slot, variant, tier);
         if (!creative && !hasItem(p, item)) {
@@ -331,6 +336,10 @@ public final class SandevistanLogic {
             bar(p, Tx.t(ChatFormatting.RED, "already"));
             return false;
         }
+        if (slots.contains(SandevistanData.SLOT_BACK) && !d.neural && !slots.contains(SandevistanData.SLOT_NEURAL)) {
+            bar(p, Tx.t(ChatFormatting.RED, "need.neural"));
+            return false;
+        }
         boolean creative = p.getAbilities().instabuild;
         if (!creative) {
             // quantos itens de cada tipo a cirurgia consome (dois bracos ou duas pernas = dois itens)
@@ -377,7 +386,65 @@ public final class SandevistanLogic {
 
     /** Tier (1 a 3) do encaixe dentro dos tiers empacotados (2 bits por encaixe). */
     public static int tierIn(int packed, int slot) {
+        if (slot == SandevistanData.SLOT_BACK) return (packed & 3) + 1;
         return SandevistanData.slotHasTiers(slot) ? SandevistanData.clampTier(((packed >> (2 * slot)) & 3) + 1) : 1;
+    }
+
+    /** Nomes dos implantes instalados que dependem do Link Neural (para avisar o que precisa sair antes). */
+    public static java.util.List<Component> neuralDependents(SandevistanData d) {
+        java.util.List<Component> out = new java.util.ArrayList<>();
+        if (d.implanted) out.add(new ItemStack(implantItem(SandevistanData.SLOT_BACK, d.variant, d.tierOf(SandevistanData.SLOT_BACK))).getHoverName());
+        for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
+            if (d.ext[e] != 0 && SandevistanData.extNeedsNeural(e)) {
+                out.add(new ItemStack(ModRegistries.extItem(e, d.ext[e], d.eyeType)).getHoverName());
+            }
+        }
+        return out;
+    }
+
+    public static Component joinNames(java.util.List<Component> names) {
+        net.minecraft.network.chat.MutableComponent c = Component.empty();
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) c.append(", ");
+            c.append(names.get(i));
+        }
+        return c;
+    }
+
+    static void giveEmeralds(ServerPlayer p, int n) {
+        while (n > 0) {
+            int k = Math.min(64, n);
+            give(p, new ItemStack(net.minecraft.world.item.Items.EMERALD, k));
+            n -= k;
+        }
+    }
+
+    /** Sem Link Neural nenhum implante que dependa dele fica: devolve o item e as esmeraldas (custo = carga). */
+    public static void enforceNeural(ServerPlayer p, SandevistanData d) {
+        if (d.neural) return;
+        boolean changed = false;
+        if (d.implanted) {
+            int tier = d.tierOf(SandevistanData.SLOT_BACK);
+            if (d.active) deactivate(p, d, false);
+            give(p, new ItemStack(implantItem(SandevistanData.SLOT_BACK, d.variant, tier)));
+            giveEmeralds(p, SandevistanData.slotPrice(SandevistanData.SLOT_BACK, d.variant, tier));
+            d.set(SandevistanData.SLOT_BACK, false);
+            d.introSeen = false;
+            changed = true;
+        }
+        for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
+            if (d.ext[e] != 0 && SandevistanData.extNeedsNeural(e)) {
+                int cost = SandevistanData.extCost(e, d.ext[e], d.eyeType);
+                ExtLogic.refundRemove(p, e);
+                giveEmeralds(p, cost);
+                changed = true;
+            }
+        }
+        if (changed) {
+            send(p, d);
+            broadcastState(p, d);
+            bar(p, Tx.t(ChatFormatting.RED, "neural.lost"));
+        }
     }
 
     /** Remover um implante so e possivel com o Ripperdoc. */
@@ -394,6 +461,14 @@ public final class SandevistanLogic {
         if (slot == SandevistanData.SLOT_NEURAL && d.chips() > 0) {
             bar(p, Tx.t(ChatFormatting.RED, "remove.chips"));
             return;
+        }
+        if (slot == SandevistanData.SLOT_NEURAL) {
+            java.util.List<Component> dep = neuralDependents(d);
+            if (!dep.isEmpty()) {
+                bar(p, Tx.t(ChatFormatting.RED, "remove.neural", joinNames(dep)));
+                chat(p, Tx.t(ChatFormatting.RED, "remove.neural", joinNames(dep)));
+                return;
+            }
         }
         int oldTier = d.tierOf(slot);
         d.set(slot, false);
@@ -461,11 +536,48 @@ public final class SandevistanLogic {
                 d.guideSeen = true;
                 Net.sync(p);
             }
-            case 20 -> ExtLogic.xray(p, d);
-            case 21 -> ExtLogic.eye(p, d);
-            case 22 -> ExtLogic.toggleInjector(p, d);
-            case 23 -> ExtLogic.toggleMantis(p, d);
-            case 24 -> ExtLogic.fireCannon(p, d, false);
+            case 20 -> {
+                if (ExtLogic.mindOk(p, d)) {
+                    float before = d.xrayOn;
+                    ExtLogic.xray(p, d);
+                    if (d.xrayOn > before) ExtLogic.spendMind(p, d);
+                }
+            }
+            case 21 -> {
+                int eye = d.eye();
+                boolean off = d.eyeOn && (eye == 2 || eye == 4);
+                if (eye == 1 || off) {
+                    ExtLogic.eye(p, d);
+                } else if (ExtLogic.mindOk(p, d)) {
+                    boolean on = d.eyeOn;
+                    float ch = d.laserCharge;
+                    ExtLogic.eye(p, d);
+                    if ((d.eyeOn && !on) || d.laserCharge > ch) ExtLogic.spendMind(p, d);
+                }
+            }
+            case 22 -> {
+                if (d.injOn || ExtLogic.mindOk(p, d)) {
+                    boolean was = d.injOn;
+                    ExtLogic.toggleInjector(p, d);
+                    if (!was && d.injOn) ExtLogic.spendMind(p, d);
+                }
+            }
+            case 23 -> {
+                if (d.mantisOn || ExtLogic.mindOk(p, d)) {
+                    boolean was = d.mantisOn;
+                    ExtLogic.toggleMantis(p, d);
+                    if (!was && d.mantisOn) ExtLogic.spendMind(p, d);
+                }
+            }
+            case 24 -> {
+                if (ExtLogic.mindOk(p, d)) {
+                    float before = d.cannonCd;
+                    ExtLogic.fireCannon(p, d, false);
+                    if (d.cannonCd > before) ExtLogic.spendMind(p, d);
+                }
+            }
+            case 25 -> ExtLogic.adrenaline(p, d);
+            case 26 -> ExtLogic.bloodPump(p, d);
             default -> {
                 // 30 a 65: instala a bateria que esta nesse espaco do inventario
                 if (action >= 30 && action < 30 + 36) {
@@ -522,11 +634,14 @@ public final class SandevistanLogic {
 
     /** Recarrega a bateria implantada (fe pode ser fracionado). */
     public static void addEnergy(SandevistanData d, float fe) {
-        if (d.batType == 0 || fe <= 0f) return;
+        if (d.batCap() == 0 || fe <= 0f) return;
         d.solarFrac += fe;
         int whole = (int) d.solarFrac;
         d.solarFrac -= whole;
-        d.batEnergy = Math.min(d.batCap(), d.batEnergy + whole);
+        // enche a bateria primeiro; o que sobra vai para a reserva do Reator
+        int toBat = Math.min(whole, Math.max(0, d.batOnlyCap() - d.batEnergy));
+        d.batEnergy += toBat;
+        d.reactorEnergy = Math.min(d.reactorCap(), d.reactorEnergy + (whole - toBat));
     }
 
     /** Gasta energia da bateria (fe pode ser fracionado). Devolve false se nao ha energia. */
@@ -535,7 +650,10 @@ public final class SandevistanLogic {
         d.batFrac += fe;
         int whole = (int) d.batFrac;
         d.batFrac -= whole;
-        d.batEnergy = Math.max(0, d.batEnergy - whole);
+        // gasta a bateria primeiro; quando ela acaba usa a reserva do Reator
+        int fromBat = Math.min(whole, d.batEnergy);
+        d.batEnergy -= fromBat;
+        d.reactorEnergy = Math.max(0, d.reactorEnergy - (whole - fromBat));
         return true;
     }
 
@@ -728,8 +846,15 @@ public final class SandevistanLogic {
             bar(p, Tx.t(ChatFormatting.DARK_RED, "psy.nocontrol"));
             return;
         }
+        if (d.isReflex()) {
+            // T1/T2 so ligam sozinhos, por reflexo
+            bar(p, Tx.t(ChatFormatting.YELLOW, d.reflexCd > 0f ? "reflex.cooling" : "reflex.only"));
+            return;
+        }
         if (d.active) {
             deactivate(p, d, true);
+        } else if (d.ovh) {
+            bar(p, Tx.t(ChatFormatting.RED, "overheated"));
         } else {
             activate(p, d);
         }
@@ -744,16 +869,14 @@ public final class SandevistanLogic {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.sandevistanmod.net.IntroPayload());
             }
         }
-        // ligar gasta 5 de Mente (a atual, nao a permanente)
-        float spent = Math.min(ACTIVATE_COST, d.mind);
-        d.mind -= spent;
-        d.useAcc += spent;
+        // ligar (qualquer Sandevistan) gasta 5 de Mente ATUAL
+        d.useMind(ACTIVATE_COST);
         while (d.useAcc >= SandevistanData.PSY_USE_STEP) {
             d.useAcc -= SandevistanData.PSY_USE_STEP;
             gainIns(p, d, SandevistanData.PSY_PER_STEP);
         }
         // ligar com a Mente em 0 tambem custa os 3 coracoes (o tick aplica ao ver a Mente zerada)
-        if (d.mind <= 0f) d.zeroWarned = false;
+        if (d.sand <= 0f) d.zeroWarned = false;
         applyBoost(p);
         updateTickRate(p.level().getServer());
         broadcastState(p, d);
@@ -762,6 +885,8 @@ public final class SandevistanLogic {
 
     private static void deactivate(ServerPlayer p, SandevistanData d, boolean sound) {
         d.active = false;
+        if (!d.isReflex() && d.sand <= 0f) d.ovh = true;
+        d.reflex = false;
         removeBoost(p);
         p.fallDistance = 0;
         // para o jogador no lugar: sem isso ele sairia disparado com a velocidade que tinha
@@ -889,6 +1014,7 @@ public final class SandevistanLogic {
             DODGE_CLEAR.remove(p.getUUID());
             bar(p, Component.empty());
         }
+        if (!d.neural) enforceNeural(p, d);
         if (!d.implanted && d.active) deactivate(p, d, false);
         // sem controle: nao abre inventarios (so o menu)
         if (locked(d) && p.containerMenu != p.inventoryMenu) p.closeContainer();
@@ -898,26 +1024,44 @@ public final class SandevistanLogic {
         if (d.zeroHitCd > 0f) d.zeroHitCd = Math.max(0f, d.zeroHitCd - 1f / rate);
         cyberTick(p, d, 1f / rate);
         LowMind.tick(p, d, 1f / rate);
-        if (!d.implanted) {
-            // sem o Sandevistan so ha a Mente (que os chips reduzem) e os efeitos dos outros implantes
-            if (d.mind < d.maxMind()) {
-                d.mind = Math.min(d.maxMind(),
-                        d.mind + (SandevistanData.MAX_MIND / SandevistanData.REGEN_SECONDS) / rate);
-            } else if (d.mind > d.maxMind()) {
-                d.mind = d.maxMind();
+        // Mente ATUAL: regenera 1 a cada 5 s (nao depende mais do Sandevistan); a Mente maxima nao muda
+        if (d.mind < d.maxMind()) {
+            d.mind = Math.min(d.maxMind(), d.mind + (1f / SandevistanData.MIND_REGEN_PERIOD) / rate);
+        } else if (d.mind > d.maxMind()) {
+            d.mind = d.maxMind();
+        }
+        heatTick(p, d, 1f / rate);
+        if (d.active) {
+            // cada segundo com qualquer Sandevistan ligado (reflexo tambem) gasta 1 de Mente atual
+            d.mindDrainT += 1f / rate;
+            while (d.mindDrainT >= 1f) {
+                d.mindDrainT -= 1f;
+                d.useMind(1f);
             }
+        } else {
+            d.mindDrainT = 0f;
+        }
+        // usar 50 de Mente atual tambem da +5 de insanidade (igual a 50% da barra do Sandevistan)
+        while (d.mindAcc >= SandevistanData.PSY_USE_STEP) {
+            d.mindAcc -= SandevistanData.PSY_USE_STEP;
+            gainIns(p, d, SandevistanData.PSY_PER_STEP);
+        }
+        if (!d.implanted) {
+            d.sand = 1f;
+        } else if (d.isReflex()) {
+            reflexTick(p, d, 1f / rate);
         } else if (d.active) {
-            // a Mente chega a 0 e o jogador pode continuar usando: cada 50 de Mente gasta soma 5 de ciberpsicose
-            float cost = (SandevistanData.MAX_MIND / d.variant().seconds) / rate;
-            if (d.mind > 0f) {
-                d.mind = Math.max(0f, d.mind - cost);
-                d.useAcc += cost;
+            // a barra chega a 0 e o jogador pode continuar usando: cada 50% da barra gasta soma 5 de insanidade
+            float cost = (1f / d.barSeconds()) / rate;
+            if (d.sand > 0f) {
+                d.sand = Math.max(0f, d.sand - cost);
+                d.useAcc += cost * 100f;
                 while (d.useAcc >= SandevistanData.PSY_USE_STEP) {
                     d.useAcc -= SandevistanData.PSY_USE_STEP;
                     gainIns(p, d, SandevistanData.PSY_PER_STEP);
                 }
             } else {
-                // Mente em 0: +2 de ciberpsicose por segundo de uso
+                // barra em 0: +2 de insanidade por segundo de uso
                 d.zeroT += 1f / rate;
                 while (d.zeroT >= 1f) {
                     d.zeroT -= 1f;
@@ -925,18 +1069,18 @@ public final class SandevistanLogic {
                 }
             }
             boolean forced = d.psy >= LOSS_OF_CONTROL;
-            if (d.mind <= 0f && !d.zeroWarned) {
+            if (d.sand <= 0f && !d.zeroWarned) {
                 d.zeroWarned = true;
                 if (!forced && d.zeroHitCd <= 0f) {
                     chat(p, Tx.t(ChatFormatting.RED, "mindzero"));
-                    // chegou em 0: 3 coracoes de dano, uma vez (so de novo depois de recuperar Mente e zerar outra vez)
+                    // chegou em 0: 3 coracoes de dano, uma vez (so de novo depois de recuperar e zerar outra vez)
                     // e com recarga de 1,5 s entre um e outro
                     realDamage(p, 6f);
                     d.zeroHitCd = ZERO_HIT_COOLDOWN;
                 }
             }
-            if (d.mind <= 0f) {
-                // usando com a Mente em 0: 2 coracoes a cada 8 s de uso (o tempo acumulado nao zera ao parar)
+            if (d.sand <= 0f) {
+                // usando com a barra em 0: 2 coracoes a cada 8 s de uso (o tempo acumulado nao zera ao parar)
                 // sem o controle do implante (acima de 100%) nao ha esse dano
                 if (!forced) {
                     d.zeroDmgT += 1f / rate;
@@ -950,12 +1094,13 @@ public final class SandevistanLogic {
             }
             applyBoost(p);
         } else {
-            if (d.mind > 0f) d.zeroWarned = false;
+            if (d.sand > 0f) d.zeroWarned = false;
             d.zeroT = 0f;
-            if (d.mind < d.maxMind()) {
-                d.mind = Math.min(d.maxMind(),
-                        d.mind + (SandevistanData.MAX_MIND / d.variant().regenSeconds()) / rate);
+            // 1 segundo de uso a cada 3 segundos parado
+            if (d.sand < 1f) {
+                d.sand = Math.min(1f, d.sand + (1f / (3f * d.barSeconds())) / rate);
             }
+            if (d.ovh && d.sand >= 1f) d.ovh = false;
         }
         // a ciberpsicose vale para qualquer jogador, com ou sem implante (o Sandevistan e so mais um implante)
         psychosisTick(p, d, 1f / rate);
@@ -972,8 +1117,63 @@ public final class SandevistanLogic {
         }
     }
 
+    /** Superaquecido (reflexo em recarga ou barra vazia): fumaca nas costas e -1 de Mente atual a cada 3 s. */
+    private static void heatTick(ServerPlayer p, SandevistanData d, float dt) {
+        if (d.reflexCd > 0f && !d.reflex) d.reflexCd = Math.max(0f, d.reflexCd - dt);
+        if (!d.heated() || d.active) {
+            d.heatT = 0f;
+            return;
+        }
+        d.heatT += dt;
+        if (d.heatT >= SandevistanData.HEAT_PERIOD) {
+            d.heatT -= SandevistanData.HEAT_PERIOD;
+            d.useMind(1f);
+        }
+    }
+
+    /** T1/T2: o reflexo dura um tempo aleatorio (3 a 8 s) e depois entra em recarga superaquecida. */
+    private static void reflexTick(ServerPlayer p, SandevistanData d, float dt) {
+        if (d.active && !d.reflex) {
+            // ligado sem reflexo (ex.: dados antigos): desliga
+            deactivate(p, d, false);
+            return;
+        }
+        if (!d.reflex) return;
+        d.reflexT -= dt;
+        applyBoost(p);
+        if (d.reflexT <= 0f) {
+            d.reflex = false;
+            d.reflexT = 0f;
+            d.reflexCd = SandevistanData.REFLEX_COOLDOWN[Math.max(0, Math.min(1, d.stier - 1))];
+            if (d.active) deactivate(p, d, true);
+        }
+    }
+
+    /** Dano que dispara o reflexo: golpes, projeteis, explosoes, fogo/lava/magma, raios e blocos caindo; nunca queda. */
+    public static boolean reflexSource(net.minecraft.world.damagesource.DamageSource src) {
+        if (src.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) return false;
+        if (src.getEntity() != null || src.getDirectEntity() != null) return true;
+        if (src.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || src.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)
+                || src.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || src.is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) return true;
+        String id = src.getMsgId();
+        return id.equals("fallingBlock") || id.equals("fallingAnvil") || id.equals("fallingStalactite") || id.equals("stalagmite")
+                || id.equals("lava") || id.equals("hotFloor");
+    }
+
+    /** Chamado pelo evento de dano: se o reflexo esta pronto, ele anula ESTE dano e liga o Sandevistan por 3 a 8 s. */
+    public static boolean tryReflex(ServerPlayer p, net.minecraft.world.damagesource.DamageSource src) {
+        SandevistanData d = SandevistanData.get(p);
+        if (!d.isReflex() || d.active || d.reflex || d.reflexCd > 0f || d.psy >= LOSS_OF_CONTROL || p.isCreative()) return false;
+        if (!reflexSource(src)) return false;
+        d.reflex = true;
+        d.reflexT = SandevistanData.REFLEX_MIN + p.getRandom().nextFloat() * (SandevistanData.REFLEX_MAX - SandevistanData.REFLEX_MIN);
+        activate(p, d);
+        return true;
+    }
+
     /** Sem controle (ciberpsicose acima de 100%): liga e desliga sozinho, 5 a 10 segundos ligado. */
     private static void forcedToggle(ServerPlayer p, SandevistanData d, float dt) {
+        if (d.isReflex()) return;
         if (d.psy < LOSS_OF_CONTROL) {
             d.forceT = 0f;
             return;
@@ -1035,7 +1235,9 @@ public final class SandevistanLogic {
     /** Remedio em pilula: baixa 1 de Insanidade por segundo durante 30 s. Nao gasta se nao ha Insanidade ou se ja esta agindo. */
     /** Valores por tier (1 a 3). Estabilizador: Mente maxima recuperada; Pilula: Insanidade por segundo; Imunossupressor: psicose tirada e Mente atual. */
     public static final float[] REMEDY_MIND = {8f, 12f, 16f};
-    public static final float[] PILL_RATE = {1f, 1.5f, 2f};
+    public static final float[] PILL_RATE = {1f, 1f, 1f};
+    /** Duracao da pilula por tier (s): I 10, II 15, III 20. */
+    public static final float[] PILL_SECS = {10f, 15f, 20f};
     public static final float[] IMMUNO_TAKE = {40f, 40f, 40f};
     /** Fracao da ciberpsicose tirada que volta quando a dose acaba: tier I 2/3, tier II 1/3, tier III nada. */
     public static final float[] IMMUNO_BACK = {2f / 3f, 1f / 3f, 0f};
@@ -1051,14 +1253,14 @@ public final class SandevistanLogic {
             chat(p, Tx.t(ChatFormatting.RED, "pill.noins"));
             return false;
         }
-        d.insCalm = PILL_SECONDS;
-        d.insRate = PILL_RATE[Math.max(1, Math.min(3, tier)) - 1];
-        chat(p, Tx.t(ChatFormatting.AQUA, "pill.used", (int) PILL_SECONDS));
+        int ti = Math.max(1, Math.min(3, tier)) - 1;
+        d.insCalm = PILL_SECS[ti];
+        d.insRate = PILL_RATE[ti];
+        chat(p, Tx.t(ChatFormatting.AQUA, "pill.used", (int) PILL_SECS[ti]));
         send(p, d);
         return true;
     }
 
-    private static final float PILL_SECONDS = 30f;
     /** Segundos para perder 1 de Insanidade parado, por fase da propria Insanidade (igual a ciberpsicose). */
     private static final float INS_START_PERIOD = 7f;
     private static final float INS_END_PERIOD = 1f;
@@ -1394,6 +1596,10 @@ public final class SandevistanLogic {
     public static void resetOnDeath(ServerPlayer p) {
         SandevistanData d = SandevistanData.get(p);
         d.active = false;
+        d.reflex = false;
+        d.reflexT = 0f;
+        d.sand = 1f;
+        d.ovh = false;
         for (float[] ds : d.doses) endDose(p, d, ds[1], false);
         d.doses.clear();
         d.mind = d.maxMind();

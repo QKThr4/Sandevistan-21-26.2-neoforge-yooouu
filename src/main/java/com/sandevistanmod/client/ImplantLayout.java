@@ -25,10 +25,12 @@ final class ImplantLayout {
             new Group("group.head", 1, 0, new int[] {SandevistanData.SLOT_NEURAL, P + SandevistanData.EXT_SOLAR, P + SandevistanData.EXT_EYE}),
             new Group("group.armr", -1, 1, new int[] {SandevistanData.SLOT_ARM_R, P + SandevistanData.EXT_MANTIS_R, P + SandevistanData.EXT_CANNON_R}),
             new Group("group.arml", 1, 1, new int[] {SandevistanData.SLOT_ARM_L, P + SandevistanData.EXT_MANTIS_L, P + SandevistanData.EXT_CANNON_L}),
-            new Group("group.bone", -1, 2, new int[] {SandevistanData.SLOT_BONE}),
+            new Group("group.bone", -1, 2, new int[] {SandevistanData.SLOT_BONE, P + SandevistanData.EXT_SKIN}),
             new Group("group.nerve", 1, 2, new int[] {SandevistanData.SLOT_NERVE}),
             new Group("group.legr", -1, 3, new int[] {SandevistanData.SLOT_LEG_R, P + SandevistanData.EXT_BOOT_R}),
             new Group("group.legl", 1, 3, new int[] {SandevistanData.SLOT_LEG_L, P + SandevistanData.EXT_BOOT_L}),
+            new Group("group.lungs", 0, 0, new int[] {P + SandevistanData.EXT_BREATH}),
+            new Group("group.blood", 0, 1, new int[] {P + SandevistanData.EXT_ADREN, P + SandevistanData.EXT_BLOOD, P + SandevistanData.EXT_MICRO, P + SandevistanData.EXT_DOSE}),
             new Group("group.cortex", 0, 2, new int[] {P + SandevistanData.EXT_XP, P + SandevistanData.EXT_XRAY}),
             new Group("group.heart", 0, 3, new int[] {SandevistanData.SLOT_HEART, P + SandevistanData.EXT_REACTOR}),
     };
