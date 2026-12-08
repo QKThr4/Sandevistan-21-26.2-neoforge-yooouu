@@ -27,8 +27,11 @@ public final class IntroVideo {
     }
 
     private static long startNanos = -1L;
+    private static double speed = 1.0;
 
     public static void start() {
+        if (ClientLayout.intro == 2) return;
+        speed = ClientLayout.intro == 1 ? 2.0 : 1.0;
         Minecraft mc = Minecraft.getInstance();
         try {
             for (Identifier rl : TEX) mc.getTextureManager().getTexture(rl);
@@ -45,7 +48,7 @@ public final class IntroVideo {
     public static void render(GuiGraphicsExtractor gg, DeltaTracker delta) {
         if (startNanos < 0L) return;
         double t = (System.nanoTime() - startNanos) / 1.0e9;
-        int frame = (int) (t * FPS);
+        int frame = (int) (t * FPS * speed);
         if (frame >= FRAMES) {
             startNanos = -1L;
             return;

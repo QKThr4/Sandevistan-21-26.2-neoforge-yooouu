@@ -46,6 +46,7 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post e) {
+        syncWalkAnimation();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             wasActive = false;
@@ -207,5 +208,24 @@ public final class ClientGameEvents {
         IntroVideo.stop();
         PlayerGlitch.clear();
         ClientData.DATA.deserializeNBT(RegistryAccess.EMPTY, new CompoundTag());
+    }
+
+    /**
+     * Com o tempo lento os ticks do cliente ficam raros e a animacao de andar (que avanca por tick) parece em camera lenta
+     * mesmo com o jogador correndo. Para quem esta com o Sandevistan ligado, adianta a animacao na mesma proporcao.
+     */
+    private static void syncWalkAnimation() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.isPaused()) return;
+        float rate = mc.level.tickRateManager().tickrate();
+        if (rate >= 19.5f) return;
+        int extra = Math.min(8, Math.round(20f / Math.max(1f, rate)) - 1);
+        if (extra <= 0) return;
+        for (net.minecraft.client.player.AbstractClientPlayer pl : mc.level.players()) {
+            if ((ClientState.get(pl.getUUID()) & 2) == 0) continue;
+            float sp = pl.walkAnimation.speed();
+            float scale = pl.isBaby() ? 3.0f : 1.0f;
+            for (int i = 0; i < extra; i++) pl.walkAnimation.update(sp, 0f, scale);
+        }
     }
 }

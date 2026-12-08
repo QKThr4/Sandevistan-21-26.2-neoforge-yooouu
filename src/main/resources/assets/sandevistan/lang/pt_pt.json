@@ -724,5 +724,17 @@
   "sandevistan.remove.neural": "Remove antes estes implantes: %s",
   "sandevistan.neural.lost": "Sem Link Neural: os implantes que dependem dele foram devolvidos com as esmeraldas.",
   "sandevistan.tooltip.needneural": "Requer o Link Neural implantado.",
-  "sandevistan.energy.split": "Bateria %s/%s | Reator %s/%s"
+  "sandevistan.energy.split": "Bateria %s/%s | Reator %s/%s",
+  "key.categories.sandevistan": "Sandevistan",
+  "sandevistan.doc.shop.implants": "Implantes à venda (renova em %s dias)",
+  "sandevistan.doc.shop.sold": "Esgotado",
+  "sandevistan.ext.slot.18": "Pele",
+  "sandevistan.btn.intro": "Animação: %s",
+  "sandevistan.intro.0": "Normal",
+  "sandevistan.intro.1": "Rápida",
+  "sandevistan.intro.2": "Nenhuma",
+  "item.sandevistan.pulmao_reforcado": "Pulmão Reforçado I",
+  "item.sandevistan.pulmao_reforcado_2": "Pulmão Reforçado II",
+  "item.sandevistan.pulmao_reforcado_3": "Pulmão Reforçado III",
+  "sandevistan.tooltip.ext.lung": "+%s%% de velocidade e -%s%% de gasto de fome. Usa o mesmo encaixe da Respiração Aquática."
 }

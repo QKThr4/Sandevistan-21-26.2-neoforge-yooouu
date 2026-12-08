@@ -24,10 +24,15 @@ public final class ClientNet {
         event.register(IntroPayload.TYPE, (payload, ctx) -> com.sandevistanmod.client.IntroVideo.start());
         event.register(TridentSkinPayload.TYPE,
                 (payload, ctx) -> com.sandevistanmod.client.TridentSkins.KIND.put(payload.uuid(), payload.kind()));
+        event.register(ShopStockPayload.TYPE, (payload, ctx) -> shopStock(payload));
     }
 
     public static void openDoctor() {
         Minecraft.getInstance().gui.setScreen(new com.sandevistanmod.client.DoctorScreen());
+    }
+
+    public static void shopStock(ShopStockPayload p) {
+        com.sandevistanmod.client.DoctorScreen.setStock(new int[] {p.a(), p.b(), p.c()}, p.mask(), p.days());
     }
 
     public static void handleSync(SyncPayload payload) {

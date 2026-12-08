@@ -396,7 +396,7 @@ public final class SandevistanLogic {
         if (d.implanted) out.add(new ItemStack(implantItem(SandevistanData.SLOT_BACK, d.variant, d.tierOf(SandevistanData.SLOT_BACK))).getHoverName());
         for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
             if (d.ext[e] != 0 && SandevistanData.extNeedsNeural(e)) {
-                out.add(new ItemStack(ModRegistries.extItem(e, d.ext[e], d.eyeType)).getHoverName());
+                out.add(new ItemStack(ModRegistries.extItem(e, d.ext[e], d.sub(e))).getHoverName());
             }
         }
         return out;
@@ -434,7 +434,7 @@ public final class SandevistanLogic {
         }
         for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
             if (d.ext[e] != 0 && SandevistanData.extNeedsNeural(e)) {
-                int cost = SandevistanData.extCost(e, d.ext[e], d.eyeType);
+                int cost = SandevistanData.extCost(e, d.ext[e], d.sub(e));
                 ExtLogic.refundRemove(p, e);
                 giveEmeralds(p, cost);
                 changed = true;
@@ -862,12 +862,10 @@ public final class SandevistanLogic {
 
     private static void activate(ServerPlayer p, SandevistanData d) {
         d.active = true;
-        if (!d.introSeen) {
-            d.introSeen = true;
-            // o video da primeira vez e so do Militech Apogee
-            if (d.variant == 0) {
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.sandevistanmod.net.IntroPayload());
-            }
+        d.introSeen = true;
+        // a animacao do Militech Apogee toca toda vez que liga (o jogador escolhe normal, rapida ou nenhuma na aba J)
+        if (d.variant == 0) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.sandevistanmod.net.IntroPayload());
         }
         // ligar (qualquer Sandevistan) gasta 5 de Mente ATUAL
         d.useMind(ACTIVATE_COST);

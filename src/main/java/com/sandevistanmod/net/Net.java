@@ -23,11 +23,18 @@ public final class Net {
         reg.playToClient(OpenDoctorPayload.TYPE, OpenDoctorPayload.CODEC);
         reg.playToClient(IntroPayload.TYPE, IntroPayload.CODEC);
         reg.playToClient(TridentSkinPayload.TYPE, TridentSkinPayload.CODEC);
+        reg.playToClient(ShopStockPayload.TYPE, ShopStockPayload.CODEC);
         // os handlers do servidor ja rodam na thread principal
         reg.playToServer(DoctorActionPayload.TYPE, DoctorActionPayload.CODEC,
                 (payload, ctx) -> {
                     if (ctx.player() instanceof ServerPlayer sp) {
                         SandevistanLogic.doctorAction(sp, payload.action());
+                    }
+                });
+        reg.playToServer(ShopBuyPayload.TYPE, ShopBuyPayload.CODEC,
+                (payload, ctx) -> {
+                    if (ctx.player() instanceof ServerPlayer sp) {
+                        com.sandevistanmod.logic.ImplantCatalog.buy(sp, payload.slot());
                     }
                 });
         reg.playToServer(BenchFillPayload.TYPE, BenchFillPayload.CODEC,

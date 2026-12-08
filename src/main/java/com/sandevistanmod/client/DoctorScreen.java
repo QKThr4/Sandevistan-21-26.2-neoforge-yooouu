@@ -38,6 +38,12 @@ public class DoctorScreen extends Screen {
     }
     /** Tipo do par de olhos colocado no encaixe de olhos (1 a 4). */
     private int placedEye = 1;
+    /** Tipo do pulmao colocado (1 ou 2). */
+    private int placedLung;
+
+    private int subOf(int e) {
+        return e == SandevistanData.EXT_EYE ? placedEye : e == SandevistanData.EXT_BREATH ? placedLung : 0;
+    }
     private ItemStack carried = ItemStack.EMPTY;
     private Button implantBtn;
     private Button removeBtn;
@@ -45,6 +51,17 @@ public class DoctorScreen extends Screen {
     private Button buy1;
     private Button buy2;
     private Button buy3;
+    private final Button[] buyImp = new Button[3];
+    /** Vitrine de implantes do Ripperdoc (indices do catalogo), os ja comprados e dias ate renovar. */
+    private static int[] stock = {-1, -1, -1};
+    private static int stockMask;
+    private static int stockDays;
+
+    public static void setStock(int[] s, int mask, int days) {
+        stock = s;
+        stockMask = mask;
+        stockDays = days;
+    }
 
     public DoctorScreen() {
         super(Tx.t("doc.name"));
@@ -79,7 +96,7 @@ public class DoctorScreen extends Screen {
 
     /** Item que o encaixe consome agora (com o tier colocado). */
     private net.minecraft.world.item.Item itemFor(int slot) {
-        if (isExt(slot)) return ModRegistries.extItem(extIdx(slot), placedTier[slot], placedEye);
+        if (isExt(slot)) return ModRegistries.extItem(extIdx(slot), placedTier[slot], subOf(extIdx(slot)));
         return SandevistanLogic.implantItem(slot, slot == SandevistanData.SLOT_BACK ? sandVar() : 0, placedTier[slot]);
     }
 
@@ -120,7 +137,7 @@ public class DoctorScreen extends Screen {
         for (int s = 0; s < SandevistanData.SLOT_COUNT; s++) if ((pendingMask() & (1 << s)) != 0) sum += SandevistanData.slotPrice(s, placedVar, placedTier[s]);
         for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
             int s = SandevistanData.SLOT_COUNT + e;
-            if (placed[s] && ClientData.DATA.ext[e] == 0) sum += SandevistanData.extCost(e, placedTier[s], placedEye);
+            if (placed[s] && ClientData.DATA.ext[e] == 0) sum += SandevistanData.extCost(e, placedTier[s], subOf(e));
         }
         return sum;
     }
@@ -135,7 +152,7 @@ public class DoctorScreen extends Screen {
         }
         for (int e = 0; e < SandevistanData.EXT_COUNT; e++) {
             int s = SandevistanData.SLOT_COUNT + e;
-            if (placed[s] && ClientData.DATA.ext[e] == 0) sum += SandevistanData.extLoad(e, placedTier[s], placedEye);
+            if (placed[s] && ClientData.DATA.ext[e] == 0) sum += SandevistanData.extLoad(e, placedTier[s], subOf(e));
         }
         return sum;
     }
@@ -148,6 +165,7 @@ public class DoctorScreen extends Screen {
         if (st.isEmpty()) return false;
         if (isExt(slot)) {
             if (!(st.getItem() instanceof com.sandevistanmod.logic.ExtItem x)) return false;
+            if (x.slot() == SandevistanData.EXT_EYE && x.eyeType() == 4 && x.tier() > 1) return false;
             int e = extIdx(slot);
             if (e == SandevistanData.EXT_BOOT_R || e == SandevistanData.EXT_BOOT_L) {
                 return x.slot() == SandevistanData.EXT_BOOT_R;
@@ -186,7 +204,7 @@ public class DoctorScreen extends Screen {
     }
 
     private int panelH() {
-        return mode == IMPLANTS ? 326 : 200;
+        return mode == IMPLANTS ? 326 : mode == SHOP ? 300 : 200;
     }
 
     private int py() {
@@ -203,6 +221,7 @@ public class DoctorScreen extends Screen {
         buy1 = null;
         buy2 = null;
         buy3 = null;
+        java.util.Arrays.fill(buyImp, null);
         if (mode == MENU) {
             addRenderableWidget(Button.builder(Tx.t("doc.menu.shop"), b -> setMode(SHOP))
                     .bounds(cx - 80, top + 70, 160, 22).build());
@@ -222,7 +241,7 @@ public class DoctorScreen extends Screen {
                             int s = SandevistanData.SLOT_COUNT + e;
                             if (placed[s] && ClientData.DATA.ext[e] == 0) {
                                 ClientPacketDistributor.sendToServer(new DoctorActionPayload(
-                                        com.sandevistanmod.logic.ExtLogic.installCode(e, placedTier[s], e == SandevistanData.EXT_EYE ? placedEye : 0)));
+                                        com.sandevistanmod.logic.ExtLogic.installCode(e, placedTier[s], subOf(e))));
                             }
                         }
                     })
@@ -252,6 +271,13 @@ public class DoctorScreen extends Screen {
             buy3 = addRenderableWidget(Button.builder(Tx.t("doc.btn.buy"), b ->
                             ClientPacketDistributor.sendToServer(new DoctorActionPayload(5)))
                     .bounds(cx + 50, top + 134, 60, 20).build());
+            for (int i = 0; i < 3; i++) {
+                final int idx = i;
+                buyImp[i] = addRenderableWidget(Button.builder(Tx.t("doc.btn.buy"), b ->
+                                ClientPacketDistributor.sendToServer(new com.sandevistanmod.net.ShopBuyPayload(idx)))
+                        .bounds(cx + 50, top + 186 + i * 36, 60, 20).build());
+            }
+            ClientPacketDistributor.sendToServer(new com.sandevistanmod.net.ShopBuyPayload(-1));
             addRenderableWidget(Button.builder(Tx.t("doc.btn.back"), b -> setMode(MENU))
                     .bounds(px() + 6, top + 6, 50, 16).build());
         }
@@ -301,6 +327,13 @@ public class DoctorScreen extends Screen {
         if (buy1 != null) buy1.active = creative() || count(Items.EMERALD) >= SandevistanLogic.STABILIZER_PRICE;
         if (buy2 != null) buy2.active = creative() || count(Items.EMERALD) >= SandevistanLogic.IMMUNO_PRICE;
         if (buy3 != null) buy3.active = creative() || count(Items.EMERALD) >= SandevistanLogic.PILL_PRICE;
+        for (int i = 0; i < 3; i++) {
+            if (buyImp[i] == null) continue;
+            com.sandevistanmod.logic.ImplantCatalog.Entry en = stockEntry(i);
+            buyImp[i].visible = en != null;
+            buyImp[i].active = en != null && (stockMask & (1 << i)) == 0 && (creative()
+                    || count(Items.EMERALD) >= com.sandevistanmod.logic.ImplantCatalog.ripperdocPrice(en));
+        }
     }
 
     @Override
@@ -382,6 +415,7 @@ public class DoctorScreen extends Screen {
             if (isExt(s) && carried.getItem() instanceof com.sandevistanmod.logic.ExtItem x) {
                 placedTier[s] = x.tier();
                 if (extIdx(s) == SandevistanData.EXT_EYE) placedEye = x.eyeType();
+                if (extIdx(s) == SandevistanData.EXT_BREATH) placedLung = x.eyeType();
             } else {
                 placedTier[s] = s == SandevistanData.SLOT_BACK && carried.getItem() instanceof com.sandevistanmod.logic.SandevistanItem si ? si.tier()
                         : !isExt(s) && SandevistanData.slotHasTiers(s) ? SandevistanLogic.tierOfStack(carried) : 1;
@@ -473,12 +507,8 @@ public class DoctorScreen extends Screen {
         return ClientData.DATA.has(slot) ? ClientData.DATA.tierOf(slot) : placedTier[slot];
     }
 
-    private int shownEye() {
-        return ClientData.DATA.ext[SandevistanData.EXT_EYE] != 0 ? ClientData.DATA.eyeType : placedEye;
-    }
-
     private ItemStack shownStack(int s) {
-        if (isExt(s)) return new ItemStack(ModRegistries.extItem(extIdx(s), shownTier(s), shownEye()));
+        if (isExt(s)) return new ItemStack(ModRegistries.extItem(extIdx(s), shownTier(s), ClientData.DATA.ext[extIdx(s)] != 0 ? ClientData.DATA.sub(extIdx(s)) : subOf(extIdx(s))));
         return new ItemStack(SandevistanLogic.implantItem(s, shownVar(s), shownTier(s)));
     }
 
@@ -570,6 +600,25 @@ public class DoctorScreen extends Screen {
         shopRow(gg, cx, top + 60, new ItemStack(ModRegistries.ESTABILIZADOR.get()), SandevistanLogic.STABILIZER_PRICE);
         shopRow(gg, cx, top + 96, new ItemStack(ModRegistries.IMUNOSSUPRESSOR.get()), SandevistanLogic.IMMUNO_PRICE);
         shopRow(gg, cx, top + 132, new ItemStack(ModRegistries.PILULA.get(), SandevistanLogic.PILL_COUNT), SandevistanLogic.PILL_PRICE);
+        gg.centeredText(this.font, Tx.t("doc.shop.implants", stockDays), cx, top + 168, 0xFFFFAA33);
+        for (int i = 0; i < 3; i++) {
+            com.sandevistanmod.logic.ImplantCatalog.Entry en = stockEntry(i);
+            if (en == null) continue;
+            if ((stockMask & (1 << i)) != 0) {
+                int y = top + 184 + i * 36;
+                gg.fill(cx - 124, y - 4, cx + 124, y + 28, 0x60000000);
+                gg.item(en.stack(), cx - 118, y + 2);
+                gg.text(this.font, Tx.t("doc.shop.sold"), cx - 96, y + 8, 0xFF888888);
+            } else {
+                shopRow(gg, cx, top + 184 + i * 36, en.copy(),
+                        com.sandevistanmod.logic.ImplantCatalog.ripperdocPrice(en));
+            }
+        }
+    }
+
+    private com.sandevistanmod.logic.ImplantCatalog.Entry stockEntry(int i) {
+        java.util.List<com.sandevistanmod.logic.ImplantCatalog.Entry> l = com.sandevistanmod.logic.ImplantCatalog.all();
+        return stock[i] >= 0 && stock[i] < l.size() ? l.get(stock[i]) : null;
     }
 
     private void shopRow(GuiGraphicsExtractor gg, int cx, int y, ItemStack stack, int price) {

@@ -24,6 +24,8 @@ public class BackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "textures/entity/sandevistan_back_zetatech.png"),
             Identifier.fromNamespaceAndPath(SandevistanMod.MODID, "textures/entity/sandevistan_back_qiant.png")};
 
+    private static final String[] MESH = {"sandevistan", "falcon", "dynalar", "zetatech", "qiant"};
+
     public BackLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
     }
@@ -36,8 +38,17 @@ public class BackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         int code = ClientState.get(player.getUUID());
         if ((code & 1) == 0 || player.isInvisible() || player.isSpectator()) return;
 
+        int variant = Math.min(TEX.length - 1, (code >> 14) & 7);
         poseStack.pushPose();
         this.getParentModel().body.translateAndRotate(poseStack);
+        MeshModel mesh = MeshModel.get("sandevistan_back_" + MESH[variant]);
+        if (mesh.isLoaded()) {
+            // modelo 3D de cada Sandevistan; com peitoral ele sobe um pouco para ficar por cima da armadura
+            if (!player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) poseStack.translate(0f, 0f, 0.9f / 16.0f);
+            mesh.render(poseStack, collector, (code & 2) != 0 ? LightCoordsUtil.FULL_BRIGHT : packedLight);
+            poseStack.popPose();
+            return;
+        }
         // a placa de peito do armor chega a z = 3: sem armor fica colada no corpo, com armor fica por cima
         float z = (player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? 2.45f : 3.1f) / 16.0f;
         int light = (code & 2) != 0 ? LightCoordsUtil.FULL_BRIGHT : packedLight;
@@ -47,7 +58,7 @@ public class BackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float top = -0.5f * s;
         float bottom = 12.5f * s;
         collector.submitCustomGeometry(poseStack,
-                RenderTypes.entityCutout(TEX[Math.min(TEX.length - 1, (code >> 14) & 7)]), (pose, vc) -> {
+                RenderTypes.entityCutout(TEX[variant]), (pose, vc) -> {
                     vertex(vc, pose, h, top, z, 0f, 0f, light);
                     vertex(vc, pose, -h, top, z, 1f, 0f, light);
                     vertex(vc, pose, -h, bottom, z, 1f, 1f, light);

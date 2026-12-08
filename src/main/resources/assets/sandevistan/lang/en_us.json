@@ -724,5 +724,17 @@
   "sandevistan.remove.neural": "Remove these implants first: %s",
   "sandevistan.neural.lost": "Neural Link missing: implants that need it were returned with their emeralds.",
   "sandevistan.tooltip.needneural": "Requires the Neural Link implanted.",
-  "sandevistan.energy.split": "Battery %s/%s | Reactor %s/%s"
+  "sandevistan.energy.split": "Battery %s/%s | Reactor %s/%s",
+  "key.categories.sandevistan": "Sandevistan",
+  "sandevistan.doc.shop.implants": "Implants for sale (renews in %s days)",
+  "sandevistan.doc.shop.sold": "Sold out",
+  "sandevistan.ext.slot.18": "Skin",
+  "sandevistan.btn.intro": "Animation: %s",
+  "sandevistan.intro.0": "Normal",
+  "sandevistan.intro.1": "Fast",
+  "sandevistan.intro.2": "Off",
+  "item.sandevistan.pulmao_reforcado": "Reinforced Lungs I",
+  "item.sandevistan.pulmao_reforcado_2": "Reinforced Lungs II",
+  "item.sandevistan.pulmao_reforcado_3": "Reinforced Lungs III",
+  "sandevistan.tooltip.ext.lung": "+%s%% movement speed and -%s%% hunger drain. Uses the same slot as Aquatic Breathing."
 }
