@@ -760,12 +760,41 @@ public final class ExtLogic {
                 t == 0 ? 0 : SandevistanData.LUNG_SPEED[Math.min(2, t - 1)],
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, t != 0);
         net.minecraft.world.food.FoodData fd = p.getFoodData();
-        float ex = fd.getExhaustionLevel();
+        float ex = exhaustion(fd);
         if (t != 0 && d.lastExh >= 0f && ex > d.lastExh) {
             float cut = (ex - d.lastExh) * SandevistanData.LUNG_HUNGER[Math.min(2, t - 1)];
-            fd.setExhaustion(Math.max(d.lastExh, ex - cut));
+            setExhaustion(fd, Math.max(d.lastExh, ex - cut));
         }
-        d.lastExh = fd.getExhaustionLevel();
+        d.lastExh = exhaustion(fd);
+    }
+
+    private static java.lang.reflect.Field exhField;
+
+    private static java.lang.reflect.Field exhField() {
+        if (exhField == null) {
+            try {
+                exhField = net.minecraft.world.food.FoodData.class.getDeclaredField("exhaustionLevel");
+                exhField.setAccessible(true);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return exhField;
+    }
+
+    private static float exhaustion(net.minecraft.world.food.FoodData fd) {
+        try {
+            return exhField().getFloat(fd);
+        } catch (ReflectiveOperationException | IllegalStateException e) {
+            return 0f;
+        }
+    }
+
+    private static void setExhaustion(net.minecraft.world.food.FoodData fd, float v) {
+        try {
+            exhField().setFloat(fd, v);
+        } catch (ReflectiveOperationException | IllegalStateException ignored) {
+        }
     }
 
     /** Olhos de Visao: so existe o tier I. Quem tinha tier II ou III recebe os materiais de volta (o implante continua, como tier I). */
