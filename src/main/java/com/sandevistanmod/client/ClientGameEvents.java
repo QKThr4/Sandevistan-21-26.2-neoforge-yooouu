@@ -46,7 +46,6 @@ public final class ClientGameEvents {
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post e) {
-        syncWalkAnimation();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             wasActive = false;
@@ -97,6 +96,9 @@ public final class ClientGameEvents {
         }
         while (ModKeys.EYE.consumeClick()) {
             if (mc.gui.screen() == null && ClientData.DATA.eye() > 1) ClientPacketDistributor.sendToServer(new ActionPayload(21));
+        }
+        while (ModKeys.INJECTOR.consumeClick()) {
+            if (mc.gui.screen() == null && ClientData.DATA.extTier(SandevistanData.EXT_INJECTOR) != 0) ClientPacketDistributor.sendToServer(new ActionPayload(27));
         }
         while (ModKeys.XRAY.consumeClick()) {
             if (mc.gui.screen() == null && ClientData.DATA.extTier(SandevistanData.EXT_XRAY) != 0) ClientPacketDistributor.sendToServer(new ActionPayload(20));

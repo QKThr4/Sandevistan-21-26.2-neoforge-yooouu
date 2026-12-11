@@ -272,6 +272,9 @@ public final class ModRegistries {
 
     public static final Supplier<net.minecraft.world.inventory.MenuType<com.sandevistanmod.tool.UpgradeMenu>> UPGRADE_MENU = MENUS.register("mesa_upgrades",
             () -> new net.minecraft.world.inventory.MenuType<>(com.sandevistanmod.tool.UpgradeMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+    public static final Supplier<net.minecraft.world.inventory.MenuType<com.sandevistanmod.logic.InjectorMenu>> INJECTOR_MENU = MENUS.register("injetor",
+            () -> new net.minecraft.world.inventory.MenuType<>(com.sandevistanmod.logic.InjectorMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+
     public static final DeferredBlock<com.sandevistanmod.tool.UpgradeTableBlock> MESA_UPGRADES = BLOCKS.registerBlock("mesa_upgrades",
             p -> new com.sandevistanmod.tool.UpgradeTableBlock(p.strength(3.0f, 6.0f)
                     .sound(SoundType.METAL).requiresCorrectToolForDrops()));
@@ -463,7 +466,7 @@ public final class ModRegistries {
 
     /** Item do implante extra deste encaixe, tier (1 a 3) e, para os olhos, tipo (1 a 4). */
     public static Item extItem(int slot, int tier, int eyeType) {
-        int i = Math.max(1, Math.min(4, tier)) - 1;
+        int i = Math.max(1, Math.min(slot == SandevistanData.EXT_SKIN ? 6 : 4, tier)) - 1;
         switch (slot) {
             case SandevistanData.EXT_BOOT_R, SandevistanData.EXT_BOOT_L:
                 return BOTAS.get(Math.min(i, BOTAS.size() - 1)).get();
@@ -692,7 +695,7 @@ public final class ModRegistries {
                         for (DeferredItem<ExtItem> it : REATORES) out.accept(it.get());
                         for (DeferredItem<ExtItem> it : MANTIS) out.accept(it.get());
                         for (DeferredItem<ExtItem> it : CANHOES) out.accept(it.get());
-                        for (DeferredItem<ExtItem> it : INJETORES) out.accept(it.get());
+                        out.accept(INJETORES.get(0).get());
                         for (DeferredItem<ExtItem> it : PELES) out.accept(it.get());
                         for (java.util.List<DeferredItem<ExtItem>> lst : java.util.List.of(RESPIRACAO, PULMAO, ADRENALINA, BOMBA_SANGUE, MICRORROTORES, REGULADOR)) for (DeferredItem<ExtItem> it : lst) out.accept(it.get());
                         out.accept(BOBINA_SUPER.get());

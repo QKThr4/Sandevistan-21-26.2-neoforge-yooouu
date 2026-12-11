@@ -65,7 +65,7 @@ public class SandevistanData implements ValueIOSerializable {
     public static final float LOAD_CHIP = 4f;
     /** Mente permanente que cada chip inserido tira e segundos para ele baixar antes de funcionar. */
     public static final float CHIP_MIND = 5f;
-    public static final float CHIP_LOAD_SECONDS = 10f;
+    public static final float CHIP_LOAD_SECONDS = 0f;
     /** Duracao de cada Imunossupressor (s). */
     public static final float DOSE_SECONDS = 60f;
 
@@ -510,6 +510,7 @@ public class SandevistanData implements ValueIOSerializable {
         h = h * 31L + eyeType;
         h = h * 31L + lungType;
         h = h * 31L + (injOn ? 1 : 0);
+        h = h * 31L + injPillAt * 7L + injImmunoAt * 13L + injStabAt * 17L;
         h = h * 31L + (mantisOn ? 1 : 0);
         h = h * 31L + mantisDur[0] * 2003L + mantisDur[1];
         h = h * 31L + useShown;
@@ -631,11 +632,14 @@ public class SandevistanData implements ValueIOSerializable {
     public static final float[] REACTOR_REGEN = {20f, 35f, 55f, 90f};
     /** Dano extra das Laminas Mantis (como uma espada de ferro, de diamante e de netherite). */
     public static final float[] MANTIS_DAMAGE = {4f, 5f, 5.5f, 6f};
-    /** Injetor automatico: Insanidade a partir da qual toma a Pilula e ciberpsicose a partir da qual aplica o Imunossupressor. */
-    public static final float[] INJ_INS = {70f, 60f, 50f};
-    public static final float[] INJ_PSY = {40f, 35f, 30f};
     /** Injetor automatico ligado (o jogador liga e desliga na roleta de habilidades). */
     public boolean injOn = true;
+    /** Caixa de remedios do Injetor (so ele usa estes itens) e quando comecar a injetar cada um. */
+    public final net.minecraft.world.SimpleContainer injBox = new net.minecraft.world.SimpleContainer(9);
+    /** Pilula: Insanidade a partir daqui. Imunossupressor: ciberpsicose a partir daqui. Seringa de Mente Boa: Mente igual ou abaixo daqui. */
+    public int injPillAt = 20;
+    public int injImmunoAt = 20;
+    public int injStabAt = 50;
     /** Laminas Mantis ligadas (para fora) ou recolhidas. */
     public boolean mantisOn = true;
     /** Codigos secretos (hash) que o jogador ja resgatou neste mundo. */
@@ -662,6 +666,7 @@ public class SandevistanData implements ValueIOSerializable {
     public transient float injT;
     public transient float injPillCd;
     public transient float injImmunoCd;
+    public transient float injStabCd;
     public transient boolean lowWarned;
     /** Recarga (s) do Canhao de Braco, compartilhada entre os dois bracos. */
     public static final float CANNON_COOLDOWN = 15f;
@@ -717,7 +722,7 @@ public class SandevistanData implements ValueIOSerializable {
 
     // ---- Energia (bateria implantada) ----
     /** Capacidade (FE) dos 5 tipos de bateria; o indice 0 e "sem bateria". */
-    public static final int[] BAT_CAP = {0, 2000, 6000, 10000, 15000, 30000};
+    public static final int[] BAT_CAP = {0, 5000, 10000, 20000, 30000, 60000};
     /** Maximo de FE aceito por chamada de carga (quanto maior a bateria, mais devagar carrega). */
     public static final int[] BAT_RATE = {0, 200, 150, 100, 60, 30};
     public static final int BAT_TYPES = 5;
@@ -811,6 +816,11 @@ public class SandevistanData implements ValueIOSerializable {
         t.putInt("eyet", eyeType);
         t.putInt("lungt", lungType);
         t.putBoolean("injon", injOn);
+        t.putInt("injpill", injPillAt);
+        t.putInt("injimm", injImmunoAt);
+        t.putInt("injstab", injStabAt);
+        ValueOutput.TypedOutputList<ItemStack> box = t.list("injbox", ItemStack.OPTIONAL_CODEC);
+        for (int bi = 0; bi < injBox.getContainerSize(); bi++) box.add(injBox.getItem(bi));
         t.putBoolean("mantison", mantisOn);
         t.putIntArray("mantisdur", mantisDur.clone());
         t.putInt("useshown", useShown);
@@ -892,6 +902,15 @@ public class SandevistanData implements ValueIOSerializable {
         eyeOn = t.getBooleanOr("eyeon", false) && eyeType >= 2;
         lungType = ext[EXT_BREATH] == 0 ? 0 : Math.max(0, Math.min(1, t.getIntOr("lungt", 0)));
         injOn = t.getBooleanOr("injon", true);
+        injPillAt = Math.max(1, Math.min(100, t.getIntOr("injpill", 20)));
+        injImmunoAt = Math.max(1, Math.min(100, t.getIntOr("injimm", 20)));
+        injStabAt = Math.max(1, Math.min(100, t.getIntOr("injstab", 50)));
+        injBox.clearContent();
+        int bi = 0;
+        for (ItemStack bs : t.listOrEmpty("injbox", ItemStack.OPTIONAL_CODEC)) {
+            if (bi < injBox.getContainerSize()) injBox.setItem(bi, bs);
+            bi++;
+        }
         mantisOn = t.getBooleanOr("mantison", true);
         useShown = t.getIntOr("useshown", 0);
         guideSeen = t.getBooleanOr("guide", false);
