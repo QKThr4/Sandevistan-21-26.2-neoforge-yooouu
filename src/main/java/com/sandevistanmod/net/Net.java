@@ -49,6 +49,18 @@ public final class Net {
                         SandevistanLogic.handleAction(sp, payload.action());
                     }
                 });
+        reg.playToServer(RecyclePayload.TYPE, RecyclePayload.CODEC,
+                (payload, ctx) -> {
+                    if (ctx.player().containerMenu instanceof com.sandevistanmod.bench.BenchMenu m) {
+                        m.recycle(ctx.player(), payload.slot(), payload.all());
+                    }
+                });
+        reg.playToServer(InductionPayload.TYPE, InductionPayload.CODEC,
+                (payload, ctx) -> {
+                    if (ctx.player() instanceof ServerPlayer sp) {
+                        com.sandevistanmod.logic.ExtLogic.setInduction(sp, payload.pos(), payload.on());
+                    }
+                });
     }
 
     public static void sync(ServerPlayer sp) {

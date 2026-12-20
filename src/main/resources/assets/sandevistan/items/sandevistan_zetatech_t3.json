@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "sandevistan:item/sandevistan_zetatech_t3"
+    "type": "minecraft:special",
+    "base": "sandevistan:item/sandevistan_3d_zetatech",
+    "model": {
+      "type": "sandevistan:mesh",
+      "mesh": "sandevistan_item_zetatech"
+    }
   }
 }

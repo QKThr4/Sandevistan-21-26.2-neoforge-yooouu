@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "sandevistan:item/sandevistan"
+    "type": "minecraft:special",
+    "base": "sandevistan:item/sandevistan_3d_sandevistan",
+    "model": {
+      "type": "sandevistan:mesh",
+      "mesh": "sandevistan_item_sandevistan"
+    }
   }
 }

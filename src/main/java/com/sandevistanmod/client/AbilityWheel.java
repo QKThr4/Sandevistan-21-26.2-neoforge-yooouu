@@ -38,8 +38,10 @@ public final class AbilityWheel {
         SandevistanData d = ClientData.DATA;
         List<Ability> out = new ArrayList<>();
         if (d.implanted) {
-            ItemStack st = new ItemStack(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant, 1));
-            out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(0))));
+            ItemStack st = new ItemStack(SandevistanLogic.implantItem(SandevistanData.SLOT_BACK, d.variant, Math.max(1, d.stier)));
+            Component sn = st.getHoverName();
+            if (d.isReflex()) sn = sn.copy().append(" ").append(Tx.t(d.reflexOff ? "wheel.off" : "wheel.on"));
+            out.add(new Ability(st, sn, () -> ClientPacketDistributor.sendToServer(new ActionPayload(0))));
         }
         if (d.extTier(SandevistanData.EXT_XRAY) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_XRAY, d.ext[SandevistanData.EXT_XRAY], 0));
@@ -84,6 +86,14 @@ public final class AbilityWheel {
         if (d.extTier(SandevistanData.EXT_BLOOD) != 0) {
             ItemStack st = new ItemStack(ModRegistries.extItem(SandevistanData.EXT_BLOOD, 1, 0));
             out.add(new Ability(st, st.getHoverName(), () -> ClientPacketDistributor.sendToServer(new ActionPayload(26))));
+        }
+        if (d.extTier(SandevistanData.EXT_DECK) != 0) {
+            for (int h = 0; h < com.sandevistanmod.logic.Quickhack.COUNT; h++) {
+                if ((d.hacks & (1 << h)) == 0) continue;
+                final int id = h;
+                ItemStack st = new ItemStack(ModRegistries.QUICKHACKS.get(h).get());
+                out.add(new Ability(st, st.getHoverName().copy().append(Component.literal(" [" + com.sandevistanmod.logic.Quickhack.COST[id] + " RAM]")), () -> ClientPacketDistributor.sendToServer(new ActionPayload(70 + id))));
+            }
         }
         return out;
     }
@@ -143,5 +153,38 @@ public final class AbilityWheel {
         Component name = l.get(sel).name();
         int w = l.size() * (s + 2) - 2;
         gg.centeredText(font, name, pos[0] + w / 2, pos[1] - 11, 0xFFFFFFFF);
+        var d = com.sandevistanmod.client.ClientData.DATA;
+        if (d.extTier(com.sandevistanmod.data.SandevistanData.EXT_DECK) != 0) drawRam(gg, d, pos[0] + w / 2, pos[1] - 15, font);
+    }
+
+    /** Barra CYBERDECK RAM: titulo vermelho, linha fina e um chip por ponto de RAM (aceso = disponivel). */
+    static void drawRam(GuiGraphicsExtractor gg, com.sandevistanmod.data.SandevistanData d, int cx, int bottom, net.minecraft.client.gui.Font font) {
+        int max = d.ramMax();
+        int cur = Math.max(0, Math.min(max, d.ram < 0 ? max : d.ram));
+        int cw = 4, ch = 7, gap = 2;
+        int total = max * (cw + gap) - gap;
+        int x0 = cx - total / 2;
+        int top = bottom - ch;
+        for (int i = 0; i < max; i++) {
+            int x = x0 + i * (cw + gap);
+            boolean on = i < cur;
+            int body = on ? 0xFF3FE8F2 : 0xFF17313A;
+            int light = on ? 0xFFB6FBFF : 0xFF264852;
+            int dark = on ? 0xFF1BA9BD : 0xFF10222A;
+            if (on) gg.fill(x - 1, top - 1, x + cw + 1, bottom + 1, 0x3033E6FF);
+            gg.fill(x, top, x + cw, bottom - 2, body);
+            gg.fill(x + 1, bottom - 2, x + cw, bottom, body);
+            gg.fill(x, top, x + 1, bottom - 2, light);
+            gg.fill(x + cw - 1, top, x + cw, bottom, dark);
+            gg.fill(x, top, x + cw, top + 1, light);
+        }
+        int lineY = top - 3;
+        gg.fill(x0 - 4, lineY, x0 + total + 4, lineY + 1, 0xFFC8283C);
+        gg.pose().pushMatrix();
+        float sc = 0.7f;
+        gg.pose().translate((float) cx, (float) (lineY - 8));
+        gg.pose().scale(sc, sc);
+        gg.centeredText(font, Component.translatable("sandevistan.ram.title", cur, max), 0, 0, 0xFFE0313F);
+        gg.pose().popMatrix();
     }
 }

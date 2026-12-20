@@ -101,7 +101,7 @@ public final class SandevistanLogic {
                 SoundSource.PLAYERS, p, volume, pitch, p.getRandom().nextLong()));
     }
 
-    static void bar(ServerPlayer p, Component c) {
+    public static void bar(ServerPlayer p, Component c) {
         p.sendOverlayMessage(c);
     }
 
@@ -279,6 +279,10 @@ public final class SandevistanLogic {
             bar(p, Tx.t(ChatFormatting.RED, "already"));
             return false;
         }
+        if ((slot == SandevistanData.SLOT_LEG_R || slot == SandevistanData.SLOT_LEG_L) && d.ext[SandevistanData.EXT_TENDON] != 0) {
+            bar(p, Tx.t(ChatFormatting.RED, "leg.have.tendon"));
+            return false;
+        }
         if (slot == SandevistanData.SLOT_BACK && !d.neural) {
             bar(p, Tx.t(ChatFormatting.RED, "need.neural"));
             return false;
@@ -330,10 +334,12 @@ public final class SandevistanLogic {
         SandevistanData d = SandevistanData.get(p);
         java.util.List<Integer> slots = new java.util.ArrayList<>();
         for (int s = 0; s < SandevistanData.SLOT_COUNT; s++) {
-            if ((mask & (1 << s)) != 0 && !d.has(s)) slots.add(s);
+            if ((mask & (1 << s)) != 0 && !d.has(s)
+                    && !((s == SandevistanData.SLOT_LEG_R || s == SandevistanData.SLOT_LEG_L) && d.ext[SandevistanData.EXT_TENDON] != 0)) slots.add(s);
         }
         if (slots.isEmpty()) {
-            bar(p, Tx.t(ChatFormatting.RED, "already"));
+            boolean legBlocked = d.ext[SandevistanData.EXT_TENDON] != 0 && ((mask & (1 << SandevistanData.SLOT_LEG_R)) != 0 || (mask & (1 << SandevistanData.SLOT_LEG_L)) != 0);
+            bar(p, Tx.t(ChatFormatting.RED, legBlocked ? "leg.have.tendon" : "already"));
             return false;
         }
         if (slots.contains(SandevistanData.SLOT_BACK) && !d.neural && !slots.contains(SandevistanData.SLOT_NEURAL)) {
@@ -517,6 +523,13 @@ public final class SandevistanLogic {
     // ---------- ligar / desligar ----------
     public static void handleAction(ServerPlayer p, int action) {
         SandevistanData d = SandevistanData.get(p);
+        if (action >= 100 && action < 100 + 2 * Quickhack.COUNT) {
+            // aba de Hacks: 100+id remove do Deck (o chip volta ao inventario), 100+COUNT+id instala um chip do inventario
+            if (action < 100 + Quickhack.COUNT) Quickhack.removeToInventory(p, action - 100);
+            else Quickhack.installFromInventory(p, action - 100 - Quickhack.COUNT);
+            send(p, d);
+            return;
+        }
         switch (action) {
             case 0 -> toggle(p, d);
             case 1 -> chat(p, Tx.t(ChatFormatting.YELLOW, "remove.doctor"));
@@ -532,6 +545,7 @@ public final class SandevistanLogic {
                 send(p, d);
             }
             case 6 -> removeBattery(p, d);
+            case 91 -> Quickhack.upgradeRam(p);
             case 90 -> {
                 d.guideSeen = true;
                 Net.sync(p);
@@ -579,6 +593,7 @@ public final class SandevistanLogic {
             case 25 -> ExtLogic.adrenaline(p, d);
             case 26 -> ExtLogic.bloodPump(p, d);
             case 27 -> ExtLogic.openInjector(p, d);
+            case 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80 -> Quickhack.cast(p, action - 70);
             default -> {
                 // 30 a 65: instala a bateria que esta nesse espaco do inventario
                 if (action >= 30 && action < 30 + 36) {
@@ -643,6 +658,15 @@ public final class SandevistanLogic {
         int toBat = Math.min(whole, Math.max(0, d.batOnlyCap() - d.batEnergy));
         d.batEnergy += toBat;
         d.reactorEnergy = Math.min(d.reactorCap(), d.reactorEnergy + (whole - toBat));
+    }
+
+    /** Carrega so a bateria implantada (nao o Reator). Devolve quanto FE entrou. */
+    public static int chargeBatteryOnly(ServerPlayer p, int max) {
+        SandevistanData d = SandevistanData.get(p);
+        if (d.batType == 0 || max <= 0) return 0;
+        int n = Math.max(0, Math.min(max, d.batOnlyCap() - d.batEnergy));
+        d.batEnergy += n;
+        return n;
     }
 
     /** Gasta energia da bateria (fe pode ser fracionado). Devolve false se nao ha energia. */
@@ -848,8 +872,9 @@ public final class SandevistanLogic {
             return;
         }
         if (d.isReflex()) {
-            // T1/T2 so ligam sozinhos, por reflexo
-            bar(p, Tx.t(ChatFormatting.YELLOW, d.reflexCd > 0f ? "reflex.cooling" : "reflex.only"));
+            // T1/T2 so ligam sozinhos, por reflexo: aqui o jogador so ativa/desativa o reflexo
+            d.reflexOff = !d.reflexOff;
+            bar(p, Tx.t(d.reflexOff ? ChatFormatting.RED : ChatFormatting.GREEN, d.reflexOff ? "reflex.disabled" : "reflex.enabled"));
             return;
         }
         if (d.active) {
@@ -864,6 +889,7 @@ public final class SandevistanLogic {
     private static void activate(ServerPlayer p, SandevistanData d) {
         d.active = true;
         d.introSeen = true;
+        d.overuse = Math.min(100f, d.overuse + SandevistanData.OVERUSE_ACTIVATE);
         // a animacao do Militech Apogee toca toda vez que liga (o jogador escolhe normal, rapida ou nenhuma na aba J)
         if (d.variant == 0) {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.sandevistanmod.net.IntroPayload());
@@ -966,13 +992,18 @@ public final class SandevistanLogic {
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             SandevistanData sd = SandevistanData.get(sp);
             // vale o modelo mais lento (o que mais desacelera) entre os jogadores com o Sandevistan ligado
-            if (sp.isAlive() && sd.active) want = Math.min(want, sd.variant().rate());
+            if (sp.isAlive() && sd.active) {
+                boolean falling = !sp.onGround() && sp.getDeltaMovement().y < 0.0 && !sp.isInWater() && !sp.getAbilities().flying
+                        && !sp.isFallFlying() && !sp.onClimbable();
+                want = Math.min(want, sd.variant().rate(falling));
+            }
         }
         // le a taxa REAL do servidor a cada tick: outro mod (ex.: Sharingan) pode ter mudado por cima da nossa
         float cur = server.tickRateManager().tickrate();
         if (want < 20f) {
             // so desacelera mais; se outro mod ja deixou mais lento, nao mexe
-            if (cur > want + 0.01f) {
+            // (tambem muda quando a NOSSA taxa muda, ex.: Zetatech caindo/pousando)
+            if (cur > want + 0.01f || (appliedRate < 20f && Math.abs(cur - appliedRate) < 0.01f && Math.abs(appliedRate - want) > 0.01f)) {
                 appliedRate = want;
                 server.getCommands().performPrefixedCommand(
                         server.createCommandSourceStack().withSuppressedOutput(), "tick rate " + (int) want);
@@ -1030,6 +1061,8 @@ public final class SandevistanLogic {
             d.mind = d.maxMind();
         }
         heatTick(p, d, 1f / rate);
+        overuseTick(p, d, 1f / rate);
+        Quickhack.tick(p, d, 1f / rate);
         if (d.active) {
             // cada segundo com qualquer Sandevistan ligado (reflexo tambem) gasta 1 de Mente atual
             d.mindDrainT += 1f / rate;
@@ -1116,6 +1149,86 @@ public final class SandevistanLogic {
         }
     }
 
+    /** Falha de Ciberware: desliga o Sandevistan do jogador e o deixa superaquecido. */
+    public static void forceCooldown(ServerPlayer p) {
+        SandevistanData d = SandevistanData.get(p);
+        if (!d.implanted) return;
+        if (d.active) deactivate(p, d, true);
+        d.reflex = false;
+        if (d.isReflex()) d.reflexCd = SandevistanData.REFLEX_COOLDOWN[Math.max(0, Math.min(1, d.stier - 1))];
+        else d.ovh = true;
+    }
+
+    /** Overuse: enche com o Sandevistan ligado (conforme o MODELO), esvazia 1 por segundo desligado; em 100: 3 coracoes e sangramento. */
+    private static void overuseTick(ServerPlayer p, SandevistanData d, float dt) {
+        if (!d.implanted) {
+            d.overuse = 0f;
+            d.bleedT = 0f;
+            return;
+        }
+        if (d.active) {
+            // alem do limite (barra do Sandevistan zerada) o overuse sobe 1,5x mais rapido
+            float k = !d.isReflex() && d.sand <= 0f ? SandevistanData.OVERUSE_BEYOND : 1f;
+            d.overuse += k * dt * 100f / SandevistanData.OVERUSE_FILL[Math.max(0, Math.min(4, d.variant))];
+        } else {
+            d.overuse = Math.max(0f, d.overuse - dt * SandevistanData.OVERUSE_DRAIN);
+        }
+        if (d.overuse >= 100f) {
+            d.overuse = SandevistanData.OVERUSE_AFTER;
+            if (!p.isCreative() && !p.isSpectator()) {
+                float h = p.getHealth();
+                if (h > SandevistanData.BLEED_DAMAGE) {
+                    p.setHealth(h - SandevistanData.BLEED_DAMAGE); // 4 coracoes literais: ignora armadura e resistencia
+                    p.level().broadcastEntityEvent(p, (byte) 2);
+                } else {
+                    p.kill((net.minecraft.server.level.ServerLevel) p.level());
+                }
+                d.bleedT = SandevistanData.BLEED_TIME;
+                d.drops.clear();
+                bar(p, Tx.t(ChatFormatting.DARK_RED, "overuse.bleed"));
+            }
+        }
+        if (d.bleedT > 0f && p.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            float before = d.bleedT;
+            d.bleedT = Math.max(0f, d.bleedT - dt);
+            // nariz: um pouco a frente do olho, na direcao do olhar (3D, entao olhar para baixo tambem funciona) e abaixo dele
+            net.minecraft.world.phys.Vec3 look = p.getLookAngle();
+            net.minecraft.world.phys.Vec3 up = p.calculateViewVector(p.getXRot() - 90f, p.getYRot());
+            net.minecraft.world.phys.Vec3 nose = p.getEyePosition().add(look.scale(0.27)).subtract(up.scale(0.11));
+            var blood = new net.minecraft.core.particles.DustParticleOptions(0xA60505, 0.9f);
+            net.minecraft.util.RandomSource r = p.getRandom();
+            boolean burst = before > SandevistanData.BLEED_TIME - 1f;
+            if (burst) {
+                // primeiro segundo: fumaca vermelha caindo para o chao e para a frente, espalhando ao acaso
+                net.minecraft.world.phys.Vec3 fwd = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize();
+                for (int i = 0; i < 3; i++) {
+                    double vx = fwd.x * 0.6 + (r.nextDouble() - 0.5) * 0.9;
+                    double vz = fwd.z * 0.6 + (r.nextDouble() - 0.5) * 0.9;
+                    double vy = -0.5 - r.nextDouble() * 0.5;
+                    sl.sendParticles(blood, nose.x, nose.y, nose.z, 0, vx, vy, vz, 1.0);
+                }
+            } else if (r.nextFloat() < 0.18f) {
+                // depois: gota que cresce no nariz e cai (como pingo de estalactite)
+                d.drops.add(new double[] {nose.x, nose.y, nose.z, 0.0, 0.0});
+            }
+            for (var it = d.drops.iterator(); it.hasNext();) {
+                double[] g = it.next();
+                g[4] += 1.0; // idade em ticks
+                if (g[4] > 4) { // fica "pendurada" ~4 ticks, depois cai com gravidade
+                    g[3] -= 0.04;
+                    g[1] += g[3];
+                }
+                sl.sendParticles(blood, g[0], g[1], g[2], 1, 0.0, 0.0, 0.0, 0.0);
+                if (g[1] < p.getY() - 0.2 || g[4] > 40) {
+                    for (int i = 0; i < 3; i++) sl.sendParticles(blood, g[0], Math.max(g[1], p.getY()), g[2], 1, 0.05, 0.0, 0.05, 0.0);
+                    it.remove();
+                }
+            }
+        } else if (!d.drops.isEmpty()) {
+            d.drops.clear();
+        }
+    }
+
     /** Superaquecido (reflexo em recarga ou barra vazia): fumaca nas costas e -1 de Mente atual a cada 3 s. */
     private static void heatTick(ServerPlayer p, SandevistanData d, float dt) {
         if (d.reflexCd > 0f && !d.reflex) d.reflexCd = Math.max(0f, d.reflexCd - dt);
@@ -1162,7 +1275,7 @@ public final class SandevistanLogic {
     /** Chamado pelo evento de dano: se o reflexo esta pronto, ele anula ESTE dano e liga o Sandevistan por 3 a 8 s. */
     public static boolean tryReflex(ServerPlayer p, net.minecraft.world.damagesource.DamageSource src) {
         SandevistanData d = SandevistanData.get(p);
-        if (!d.isReflex() || d.active || d.reflex || d.reflexCd > 0f || d.psy >= LOSS_OF_CONTROL || p.isCreative()) return false;
+        if (!d.isReflex() || d.reflexOff || d.active || d.reflex || d.reflexCd > 0f || d.psy >= LOSS_OF_CONTROL || p.isCreative()) return false;
         if (!reflexSource(src)) return false;
         d.reflex = true;
         d.reflexT = SandevistanData.REFLEX_MIN + p.getRandom().nextFloat() * (SandevistanData.REFLEX_MAX - SandevistanData.REFLEX_MIN);
@@ -1297,6 +1410,11 @@ public final class SandevistanLogic {
         } else {
             d.insDecayT = 0f;
         }
+    }
+
+    public static void addPsy(ServerPlayer p, float amount) {
+        SandevistanData d = SandevistanData.get(p);
+        gainPsy(p, d, amount);
     }
 
     private static void gainPsy(ServerPlayer p, SandevistanData d, float amount) {

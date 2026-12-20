@@ -228,6 +228,25 @@ public class SandevistanData implements ValueIOSerializable {
     public boolean ovh;
     /** Reflexo (T1/T2): ligado por reflexo, tempo restante (s) e recarga (s). */
     public boolean reflex;
+    /** Reflexo desligado pelo jogador (T1/T2 nao disparam sozinhos). */
+    public boolean reflexOff;
+    /** Overuse do Sandevistan (0 a 100) e tempo restante do sangramento do nariz (s, so servidor). */
+    public float overuse;
+    public transient float bleedT;
+    /** Hacks instalados no Deck (mascara de bits), recargas (s) e efeitos em andamento. */
+    public int hacks;
+    public transient float[] hackCd = new float[com.sandevistanmod.logic.Quickhack.COUNT];
+    public transient java.util.List<Object[]> hackFx = new java.util.ArrayList<>();
+    /** Gotas de sangue caindo (x, y, z, velocidade vertical), so servidor. */
+    public transient java.util.List<double[]> drops = new java.util.ArrayList<>();
+    public static final float OVERUSE_BEYOND = 1.5f;
+    public static final float OVERUSE_ACTIVATE = 10f;
+    public static final float OVERUSE_AFTER = 35f;
+    public static final float BLEED_DAMAGE = 8f;
+    /** Segundos de uso continuo para encher o overuse, por modelo (nao depende do tier). */
+    public static final float[] OVERUSE_FILL = {24f, 28f, 32f, 36f, 40f};
+    public static final float OVERUSE_DRAIN = 0.5f;
+    public static final float BLEED_TIME = 7f;
     public float reflexT;
     public float reflexCd;
     public transient float heatT;
@@ -314,7 +333,7 @@ public class SandevistanData implements ValueIOSerializable {
     public transient float insDecayT;
     public transient float ramT;
     /** Temporizadores dos sintomas da Mente baixa (so do servidor). */
-    public final transient float[] lowT = new float[8];
+    public final transient float[] lowT = new float[com.sandevistanmod.logic.Quickhack.COUNT];
     public transient int swapA = -1;
     public transient int swapB = -1;
     public transient ItemStack swapRefA = ItemStack.EMPTY;
@@ -361,6 +380,8 @@ public class SandevistanData implements ValueIOSerializable {
             reflex = false;
             reflexT = 0f;
             reflexCd = 0f;
+            overuse = 0f;
+            bleedT = 0f;
         }
         tier[slot] = value && slotHasTiers(slot) ? clampTier(newTier) : 1;
     }
@@ -494,7 +515,8 @@ public class SandevistanData implements ValueIOSerializable {
         h = h * 31L + (psychotic ? 1 : 0);
         h = h * 31L + (blind ? 1 : 0);
         h = h * 31L + (long) Math.floor(mindLost);
-        h = h * 31L + stier * 3L + (ovh ? 1 : 0) + (reflex ? 5 : 0) + (reflexCd > 0f ? 7 : 0);
+        h = h * 31L + stier * 3L + (ovh ? 1 : 0) + (reflex ? 5 : 0) + (reflexCd > 0f ? 7 : 0) + (reflexOff ? 11 : 0) + hacks * 13L + ram * 17L + ramBase * 19L;
+        h = h * 31L + (long) Math.floor(overuse);
         h = h * 31L + (long) Math.floor(sand * 100f);
         h = h * 31L + (adrOn ? 1 : 0) + (glideOn ? 2 : 0);
         h = h * 31L + (implanted ? 1 : 0) + (armR ? 2 : 0) + (armL ? 4 : 0) + (neural ? 8 : 0) + (armsVisible ? 16 : 0)
@@ -547,7 +569,41 @@ public class SandevistanData implements ValueIOSerializable {
     public static final int EXT_DOSE = 17;
     /** Implante de pele (6 tiers de material): reduz o dano recebido. */
     public static final int EXT_SKIN = 18;
-    public static final int EXT_COUNT = 19;
+    /** Carregador por Inducao (3 tiers): carrega a bateria equipada a distancia, a partir de um Carregador de Baterias ligado. */
+    public static final int EXT_INDUCT = 19;
+    /** Deck de Quickhack (3 tiers): guarda chips de hacks (2/3/4), usados pela roleta. */
+    public static final int EXT_DECK = 20;
+    /** Tendoes de Jenkins (3 tiers, pernas): corrida mais rapida que acaba aos poucos. Exclusivo com as Pernas Ciberneticas. */
+    public static final int EXT_TENDON = 21;
+    /** Implante de Upgrade de RAM (+2 de RAM maxima) e Realocador de RAM (RAM regenera 2 s mais rapido). Sem tiers. */
+    public static final int EXT_RAMUP = 22;
+    public static final int EXT_REALLOC = 23;
+    public static final int EXT_COUNT = 24;
+    public static final int RAM_START = 6;
+    public static final int RAM_CAP = 14;
+    public static final float RAM_REGEN = 5f;
+    public static final float RAM_REGEN_FAST = 3f;
+    /** RAM base (6 a 14, melhorada com XP) e RAM atual (-1 = encher no primeiro tick). */
+    public int ramBase = RAM_START;
+    public int ram = -1;
+    public transient float deckRamT;
+
+    public int ramMax() {
+        return ramBase + (ext[EXT_RAMUP] != 0 ? 2 : 0);
+    }
+
+    public float ramPeriod() {
+        return ext[EXT_REALLOC] != 0 ? RAM_REGEN_FAST : RAM_REGEN;
+    }
+    /** Duracao da barra (s) por tier. */
+    public static final float[] TENDON_TIME = {5f, 7f, 9f};
+    /** Barra atual dos Tendoes (transiente; negativo = encher ao maximo). */
+    public float tendon = -1f;
+    /** Alcance da inducao (blocos) por tier. */
+    public static final int[] INDUCT_RANGE = {30, 60, 100};
+    /** Carregador (dimensao e posicao) ao qual o jogador ligou o Carregamento por Inducao; vazio = desligado. */
+    public String indDim = "";
+    public long indPos;
     /** 0 = vazio; senao o tier (1 a 4) do implante naquele encaixe. */
     public final int[] ext = new int[EXT_COUNT];
     /** Tipo do par de olhos: 1 Zoom, 2 Tatico, 3 Laser, 4 Visao Noturna/Termica (0 sem olhos). */
@@ -595,7 +651,7 @@ public class SandevistanData implements ValueIOSerializable {
     }
 
     public static int maxExtTier(int slot) {
-        if (slot == EXT_ADREN || slot == EXT_BLOOD || slot == EXT_MICRO || slot == EXT_DOSE) return 1;
+        if (slot == EXT_ADREN || slot == EXT_BLOOD || slot == EXT_MICRO || slot == EXT_DOSE || slot == EXT_RAMUP || slot == EXT_REALLOC) return 1;
         if (slot == EXT_SKIN) return 6;
         return slot == EXT_JET || slot == EXT_REACTOR || slot == EXT_MANTIS_R || slot == EXT_MANTIS_L ? 4 : 3;
     }
@@ -622,7 +678,7 @@ public class SandevistanData implements ValueIOSerializable {
             {0f, 0f, 0f, 0f}, {2f, 3f, 4f, 4f}, {7f, 8f, 10f, 13f}, {6f, 7f, 8f, 9f}, {6f, 7f, 8f, 9f}, {2f, 3f, 4f, 4f},
             {8f, 9f, 9f, 9f}, {8f, 9f, 9f, 9f},
             {4f, 6f, 8f, 8f}, {3f, 3f, 3f, 3f}, {3f, 3f, 3f, 3f}, {5f, 5f, 5f, 5f}, {7f, 7f, 7f, 7f},
-            {5f, 6f, 8f, 10f, 11f, 12f}};
+            {5f, 6f, 8f, 10f, 11f, 12f}, {5f, 6f, 7f, 7f}, {4f, 5f, 6f, 6f}, {5f, 6f, 7f, 7f}, {5f, 5f, 5f, 5f}, {7f, 7f, 7f, 7f}};
     private static final float[][] EYE_LOAD = {{2f, 2f, 3f, 3f}, {4f, 4f, 4f, 4f}, {4f, 5f, 6f, 6f}, {3f, 4f, 4f, 4f}};
     private static final int[][] EXT_COST = {{10, 14, 18, 18}, {10, 14, 18, 18}, {16, 22, 28, 64}, {8, 12, 16, 16}, {10, 14, 18, 18},
             {0, 0, 0, 0}, {10, 14, 18, 18}, {30, 40, 50, 120}, {14, 18, 22, 48}, {14, 18, 22, 48}, {10, 14, 18, 18}};
@@ -676,7 +732,7 @@ public class SandevistanData implements ValueIOSerializable {
     /** Adrenalina: tempo restante (s) e recarga; Bomba de Sangue: tempo, recarga e acumulador de cura; Respiracao: ar anterior. */
     public static final float ADREN_TIME = 20f;
     public static final float ADREN_COOLDOWN = 60f;
-    public static final float BLOOD_TIME = 5f;
+    public static final float BLOOD_TIME = 7f;
     public static final float BLOOD_COOLDOWN = 60f;
     public static final float ATTACK_SPEED_MICRO = 0.15f;
     public static final float DOSE_BONUS = 0.30f;
@@ -802,6 +858,11 @@ public class SandevistanData implements ValueIOSerializable {
         t.putFloat("sand", sand);
         t.putBoolean("ovh", ovh);
         t.putFloat("rcd", reflexCd);
+        t.putBoolean("rfo", reflexOff);
+        t.putInt("qhk", hacks);
+        t.putInt("rmb", ramBase);
+        t.putInt("ram", ram);
+        t.putFloat("ovu", overuse);
         t.putBoolean("adrn", adrOn);
         t.putBoolean("glide", glideOn);
         t.putFloat("psy", psy);
@@ -816,6 +877,8 @@ public class SandevistanData implements ValueIOSerializable {
         t.putInt("eyet", eyeType);
         t.putInt("lungt", lungType);
         t.putBoolean("injon", injOn);
+        t.putString("inddim", indDim);
+        t.putLong("indpos", indPos);
         t.putInt("injpill", injPillAt);
         t.putInt("injimm", injImmunoAt);
         t.putInt("injstab", injStabAt);
@@ -882,6 +945,10 @@ public class SandevistanData implements ValueIOSerializable {
         adrOn = t.getBooleanOr("adrn", false);
         glideOn = t.getBooleanOr("glide", false);
         psy = t.getFloatOr("psy", 0f);
+        reflexOff = t.getBooleanOr("rfo", false);
+        overuse = Math.max(0f, Math.min(100f, t.getFloatOr("ovu", 0f)));
+        ramBase = t.getInt("rmb").isPresent() ? Math.max(RAM_START, Math.min(RAM_CAP, t.getIntOr("rmb", RAM_START))) : RAM_START;
+        ram = t.getIntOr("ram", -1);
         ins = Math.max(0f, Math.min(100f, t.getFloatOr("ins", 0f)));
         insCalm = Math.max(0f, t.getFloatOr("inscalm", 0f));
         insRate = Math.max(1f, t.getFloatOr("insr", 1f));
@@ -896,6 +963,7 @@ public class SandevistanData implements ValueIOSerializable {
             reactorEnergy = batEnergy;
             batEnergy = 0;
         }
+        hacks = ext[EXT_DECK] == 0 ? 0 : t.getIntOr("qhk", 0) & 0x7FF;
         batEnergy = Math.min(batEnergy, batOnlyCap());
         reactorEnergy = Math.min(reactorEnergy, reactorCap());
         eyeType = ext[EXT_EYE] == 0 ? 0 : Math.max(1, Math.min(4, t.getIntOr("eyet", 0)));
@@ -905,6 +973,8 @@ public class SandevistanData implements ValueIOSerializable {
         injPillAt = Math.max(1, Math.min(100, t.getIntOr("injpill", 20)));
         injImmunoAt = Math.max(1, Math.min(100, t.getIntOr("injimm", 20)));
         injStabAt = Math.max(1, Math.min(100, t.getIntOr("injstab", 50)));
+        indDim = ext[EXT_INDUCT] == 0 ? "" : t.getStringOr("inddim", "");
+        indPos = t.getLongOr("indpos", 0L);
         injBox.clearContent();
         int bi = 0;
         for (ItemStack bs : t.listOrEmpty("injbox", ItemStack.OPTIONAL_CODEC)) {

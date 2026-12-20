@@ -364,14 +364,17 @@ public final class ModRegistries {
     }
 
     public static final DeferredBlock<EnergyBlock> CARREGADOR = energyBlock("carregador_baterias", EnergyBlock.CHARGER);
+    public static final DeferredBlock<EnergyBlock> CARREGADOR_2 = energyBlock("carregador_baterias_2", EnergyBlock.CHARGER_2);
+    public static final DeferredBlock<EnergyBlock> CARREGADOR_3 = energyBlock("carregador_baterias_3", EnergyBlock.CHARGER_3);
     public static final DeferredBlock<EnergyBlock> GERADOR_COMBUSTIVEL = energyBlock("gerador_combustivel", EnergyBlock.COMBUSTION);
     public static final DeferredBlock<EnergyBlock> PAINEL_SOLAR = energyBlock("painel_solar", EnergyBlock.SOLAR);
     public static final DeferredBlock<EnergyBlock> TURBINA_EOLICA = energyBlock("turbina_eolica", EnergyBlock.WIND);
     public static final DeferredBlock<EnergyBlock> GERADOR_TERMICO = energyBlock("gerador_termico", EnergyBlock.THERMAL);
-    public static final List<DeferredBlock<EnergyBlock>> ENERGY_BLOCKS = List.of(CARREGADOR, GERADOR_COMBUSTIVEL, PAINEL_SOLAR,
+    public static final List<DeferredBlock<EnergyBlock>> ENERGY_BLOCKS = List.of(CARREGADOR, CARREGADOR_2, CARREGADOR_3, GERADOR_COMBUSTIVEL, PAINEL_SOLAR,
             TURBINA_EOLICA, GERADOR_TERMICO);
     public static final List<DeferredItem<BlockItem>> ENERGY_ITEMS = List.of(
-            blockItem("carregador_baterias", CARREGADOR), blockItem("gerador_combustivel", GERADOR_COMBUSTIVEL),
+            blockItem("carregador_baterias", CARREGADOR), blockItem("carregador_baterias_2", CARREGADOR_2),
+            blockItem("carregador_baterias_3", CARREGADOR_3), blockItem("gerador_combustivel", GERADOR_COMBUSTIVEL),
             blockItem("painel_solar", PAINEL_SOLAR), blockItem("turbina_eolica", TURBINA_EOLICA),
             blockItem("gerador_termico", GERADOR_TERMICO));
 
@@ -387,7 +390,7 @@ public final class ModRegistries {
 
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<EnergyBlockEntity>> ENERGY_BE =
             BLOCK_ENTITIES.register("energia", () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(
-                    EnergyBlockEntity::new, CARREGADOR.get(), GERADOR_COMBUSTIVEL.get(), PAINEL_SOLAR.get(), TURBINA_EOLICA.get(),
+                    EnergyBlockEntity::new, CARREGADOR.get(), CARREGADOR_2.get(), CARREGADOR_3.get(), GERADOR_COMBUSTIVEL.get(), PAINEL_SOLAR.get(), TURBINA_EOLICA.get(),
                     GERADOR_TERMICO.get()));
 
     public static final DeferredBlock<com.sandevistanmod.energy.StorageBatteryBlock> BATERIA_ARMAZ = BLOCKS.registerBlock("bateria_armazenamento",
@@ -457,6 +460,27 @@ public final class ModRegistries {
     public static final List<DeferredItem<ExtItem>> PELES = extTiers("implante_pele", SandevistanData.EXT_SKIN, 0, "tooltip.ext.skin",
             new Object[][] {{10, 5}, {15, 6}, {20, 8}, {25, 10}, {30, 11}, {35, 12}});
     public static final List<DeferredItem<ExtItem>> REGULADOR = extTiers("regulador_dosagem", SandevistanData.EXT_DOSE, 0, "tooltip.ext.dose", null);
+    public static final List<DeferredItem<ExtItem>> DECK = extTiers("deck_quickhack", SandevistanData.EXT_DECK, 0, "tooltip.ext.deck",
+            new Object[][] {{2}, {3}, {4}});
+    public static final List<DeferredItem<ExtItem>> TENDOES = extTiers("implante_tendoes_jenkins", SandevistanData.EXT_TENDON, 0, "tooltip.ext.tendon",
+            new Object[][] {{5}, {7}, {9}});
+    public static final List<DeferredItem<ExtItem>> RAM_UPGRADE = extTiers("implante_ram", SandevistanData.EXT_RAMUP, 0, "tooltip.ext.ramup", null);
+    public static final List<DeferredItem<ExtItem>> RAM_REALOC = extTiers("realocador_ram", SandevistanData.EXT_REALLOC, 0, "tooltip.ext.ramrealloc", null);
+    public static final List<DeferredItem<com.sandevistanmod.logic.QuickhackItem>> QUICKHACKS = quickhacks();
+
+    private static List<DeferredItem<com.sandevistanmod.logic.QuickhackItem>> quickhacks() {
+        List<DeferredItem<com.sandevistanmod.logic.QuickhackItem>> out = new java.util.ArrayList<>();
+        for (int h = 0; h < com.sandevistanmod.logic.Quickhack.COUNT; h++) {
+            final int hack = h;
+            Rarity rar = h >= 4 ? Rarity.RARE : Rarity.UNCOMMON;
+            out.add(ITEMS.registerItem("quickhack_" + com.sandevistanmod.logic.Quickhack.KEYS[h],
+                    p -> new com.sandevistanmod.logic.QuickhackItem(p.stacksTo(16).rarity(rar), hack)));
+        }
+        return out;
+    }
+
+    public static final List<DeferredItem<ExtItem>> INDUCAO = extTiers("implante_inducao", SandevistanData.EXT_INDUCT, 0, "tooltip.ext.induct",
+            new Object[][] {{30}, {60}, {100}});
     /** Pares de olhos: indice 0 Zoom, 1 Tatico, 2 Laser, 3 Visao Noturna/Termica. */
     public static final List<List<DeferredItem<ExtItem>>> OLHOS = List.of(
             extTiers("olho_zoom", SandevistanData.EXT_EYE, 1, "tooltip.ext.eye1", new Object[][] {{4}, {6}, {8}}),
@@ -497,6 +521,16 @@ public final class ModRegistries {
                 return MICRORROTORES.get(0).get();
             case SandevistanData.EXT_DOSE:
                 return REGULADOR.get(0).get();
+            case SandevistanData.EXT_DECK:
+                return DECK.get(Math.min(i, DECK.size() - 1)).get();
+            case SandevistanData.EXT_RAMUP:
+                return RAM_UPGRADE.get(0).get();
+            case SandevistanData.EXT_REALLOC:
+                return RAM_REALOC.get(0).get();
+            case SandevistanData.EXT_TENDON:
+                return TENDOES.get(Math.min(i, TENDOES.size() - 1)).get();
+            case SandevistanData.EXT_INDUCT:
+                return INDUCAO.get(Math.min(i, INDUCAO.size() - 1)).get();
             case SandevistanData.EXT_SKIN:
                 return PELES.get(Math.min(i, PELES.size() - 1)).get();
             default:
@@ -658,11 +692,8 @@ public final class ModRegistries {
         }
     }
 
-    public static final Supplier<CreativeModeTab> TAB = TABS.register("main",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.sandevistan"))
-                    .icon(() -> new ItemStack(SANDEVISTAN_ITEM.get()))
-                    .displayItems((params, out) -> {
+    /** Tudo que o mod coloca no criativo, na ordem de sempre; cada aba filtra pela sua categoria. */
+    private static void fillAll(CreativeModeTab.Output out) {
                         out.accept(CHIP.get());
                         out.accept(FIBRA.get());
                         out.accept(VENTOINHA.get());
@@ -697,7 +728,7 @@ public final class ModRegistries {
                         for (DeferredItem<ExtItem> it : CANHOES) out.accept(it.get());
                         out.accept(INJETORES.get(0).get());
                         for (DeferredItem<ExtItem> it : PELES) out.accept(it.get());
-                        for (java.util.List<DeferredItem<ExtItem>> lst : java.util.List.of(RESPIRACAO, PULMAO, ADRENALINA, BOMBA_SANGUE, MICRORROTORES, REGULADOR)) for (DeferredItem<ExtItem> it : lst) out.accept(it.get());
+                        for (java.util.List<DeferredItem<ExtItem>> lst : java.util.List.of(RESPIRACAO, PULMAO, ADRENALINA, BOMBA_SANGUE, MICRORROTORES, REGULADOR, INDUCAO, DECK, TENDOES, RAM_UPGRADE, RAM_REALOC)) for (DeferredItem<ExtItem> it : lst) out.accept(it.get());
                         out.accept(BOBINA_SUPER.get());
                         out.accept(MATRIZ_CONTENCAO.get());
                         out.accept(NUCLEO_ESTELAR.get());
@@ -734,6 +765,7 @@ public final class ModRegistries {
                         for (DeferredItem<ChipItem> c : CHIPS_PAIN_T) out.accept(c.get());
                         for (DeferredItem<ChipItem> c : CHIPS_WALKER_T) out.accept(c.get());
                         for (DeferredItem<ChipItem> c : CHIPS_RAM_T) out.accept(c.get());
+                        for (DeferredItem<com.sandevistanmod.logic.QuickhackItem> q : QUICKHACKS) out.accept(q.get());
                         out.accept(SERINGA.get());
                         out.accept(ESTABILIZADOR.get());
                         out.accept(ESTABILIZADOR_2.get());
@@ -744,6 +776,54 @@ public final class ModRegistries {
                         out.accept(PILULA.get());
                         out.accept(PILULA_2.get());
                         out.accept(PILULA_3.get());
-                    })
-                    .build());
+    }
+
+    /** 0 implantes, 1 recursos, 2 usaveis, 3 ferramentas e blocos. */
+    private static int category(Item it) {
+        if (it instanceof net.minecraft.world.item.BlockItem) {
+            return it == MINERIO_LITIO_ITEM.get() || it == MINERIO_TITANIO_ITEM.get() || it == MINERIO_CHUMBO_ITEM.get()
+                    || it == MINERIO_BAUXITA_ITEM.get() ? 1 : 3;
+        }
+        if (it instanceof SandevistanItem || it instanceof ExtItem || it instanceof ImplantItem || it instanceof ChipItem
+                || it instanceof com.sandevistanmod.logic.QuickhackItem || it == LINK_NEURAL.get()) return 0;
+        java.util.Set<Item> use = new java.util.HashSet<>(java.util.List.of(SERINGA.get(), ESTABILIZADOR.get(), ESTABILIZADOR_2.get(),
+                ESTABILIZADOR_3.get(), IMUNOSSUPRESSOR.get(), IMUNOSSUPRESSOR_2.get(), IMUNOSSUPRESSOR_3.get(), PILULA.get(),
+                PILULA_2.get(), PILULA_3.get(), SINAL_ALERTA.get()));
+        for (DeferredItem<Item> e : ROBOT_EGGS) use.add(e.get());
+        if (use.contains(it)) return 2;
+        java.util.Set<Item> tool = new java.util.HashSet<>();
+        tool.add(MULTITOOL.get());
+        tool.add(MOD_ENCANTO.get());
+        for (List<DeferredItem<Item>> mods : MODULOS) for (DeferredItem<Item> m : mods) tool.add(m.get());
+        for (DeferredItem<Item> m : FERRAMENTAS_ACO) tool.add(m.get());
+        for (DeferredItem<Item> m : FERRAMENTAS_TITANIO) tool.add(m.get());
+        for (DeferredItem<Item> m : FERRAMENTAS_CIBER) tool.add(m.get());
+        for (DeferredItem<BatteryItem> m : BATERIAS) tool.add(m.get());
+        tool.add(CABO_ITEM.get());
+        tool.add(BATERIA_ARMAZ_ITEM.get());
+        return tool.contains(it) ? 3 : 1;
+    }
+
+    private static CreativeModeTab tab(String key, int cat, Supplier<ItemStack> icon) {
+        return CreativeModeTab.builder()
+                .title(Component.translatable(key))
+                .icon(icon)
+                .displayItems((params, out) -> fillAll(new CreativeModeTab.Output() {
+                    @Override
+                    public void accept(ItemStack stack, CreativeModeTab.TabVisibility vis) {
+                        if (category(stack.getItem()) == cat) out.accept(stack, vis);
+                    }
+                }))
+                .build();
+    }
+
+    public static final Supplier<CreativeModeTab> TAB = TABS.register("main",
+            () -> tab("itemGroup.sandevistan", 0, () -> new ItemStack(SANDEVISTAN_ITEM.get())));
+    public static final Supplier<CreativeModeTab> TAB_RESOURCES = TABS.register("resources",
+            () -> tab("itemGroup.sandevistan.resources", 1, () -> new ItemStack(SUCATA.get())));
+    public static final Supplier<CreativeModeTab> TAB_USABLES = TABS.register("usables",
+            () -> tab("itemGroup.sandevistan.usables", 2, () -> new ItemStack(IMUNOSSUPRESSOR.get())));
+    public static final Supplier<CreativeModeTab> TAB_TOOLS = TABS.register("tools",
+            () -> tab("itemGroup.sandevistan.tools", 3, () -> new ItemStack(MULTITOOL.get())));
+
 }

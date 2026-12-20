@@ -29,6 +29,48 @@ public final class BenchRecipes {
         return CACHE.computeIfAbsent(kind, BenchRecipes::build);
     }
 
+    /** Fracao dos materiais que a reciclagem devolve. */
+    public static final double RECYCLE_RATE = 0.30;
+
+    /** Receita (da Bancada de Montagem ou da Medicinal) que produz este item, ou null se ele nao e reciclavel. */
+    public static Recipe recycleOf(ItemStack st) {
+        if (st.isEmpty()) return null;
+        for (int kind : new int[]{BenchBlock.ASSEMBLY, BenchBlock.MEDICINAL}) {
+            for (Recipe r : of(kind)) {
+                if (r.out().is(st.getItem())) return r;
+            }
+        }
+        return null;
+    }
+
+    /** Quanto de cada ingrediente volta ao reciclar 'n' itens (valor esperado: 30%, ainda sem arredondar). */
+    public static double[] recycleExpected(Recipe r, int n) {
+        double[] out = new double[r.in().size()];
+        for (int k = 0; k < out.length; k++) {
+            out[k] = r.in().get(k).count() * (double) n * RECYCLE_RATE / Math.max(1, r.out().getCount());
+        }
+        return out;
+    }
+
+    /** Itens devolvidos ao reciclar 'n' itens: 30% de cada ingrediente, a parte fracionaria arredondada ao acaso. */
+    public static List<ItemStack> recycleYield(Recipe r, int n, net.minecraft.util.RandomSource rnd) {
+        List<ItemStack> back = new ArrayList<>();
+        double[] exp = recycleExpected(r, n);
+        for (int k = 0; k < exp.length; k++) {
+            int amount = (int) Math.floor(exp[k]);
+            if (rnd.nextDouble() < exp[k] - amount) amount++;
+            if (amount <= 0) continue;
+            ItemStack icon = r.in().get(k).icon();
+            int max = Math.max(1, icon.getMaxStackSize());
+            while (amount > 0) {
+                int c = Math.min(max, amount);
+                back.add(icon.copyWithCount(c));
+                amount -= c;
+            }
+        }
+        return back;
+    }
+
     /** A bancada deste tipo aceita este item em algum slot? */
     public static boolean accepts(int kind, ItemStack st) {
         for (Recipe r : of(kind)) {
@@ -317,6 +359,28 @@ public final class BenchRecipes {
         out.add(r(ModRegistries.BOMBA_SANGUE.get(0).get(), 1, i(ModRegistries.CORACAO_FERRO, 1), i(Items.GHAST_TEAR, 1), servo, melh3, fluido));
         out.add(r(ModRegistries.MICRORROTORES.get(0).get(), 1, i(ModRegistries.ENGRENAGENS, 2), servo, i(ModRegistries.FIOS, 2), melh2, cap));
         out.add(r(ModRegistries.REGULADOR.get(0).get(), 1, i(ModRegistries.SERINGA, 1), i(Items.GOLDEN_APPLE, 1), nucleo, melh3, chip));
+        // Deck de Quickhack (cabeca) e chips de hack
+        out.add(r(ModRegistries.DECK.get(0).get(), 1, i(ModRegistries.CHIP, 2), i(ModRegistries.MODULO_RAM, 1), cap, melh2, i(ModRegistries.PLACA, 1)));
+        out.add(r(ModRegistries.DECK.get(1).get(), 1, i(ModRegistries.DECK.get(0).get(), 1), i(ModRegistries.MODULO_RAM, 2), melh3, cap, chip));
+        out.add(r(ModRegistries.DECK.get(2).get(), 1, i(ModRegistries.DECK.get(1).get(), 1), i(ModRegistries.NUCLEO_COMP, 1), alta3, i(ModRegistries.MODULO_RAM, 2), chip));
+        for (int h = 0; h < com.sandevistanmod.logic.Quickhack.COUNT; h++) {
+            var qh = ModRegistries.QUICKHACKS.get(h).get();
+            int mt = com.sandevistanmod.logic.Quickhack.MIN_TIER[h];
+            if (mt == 1) out.add(r(qh, 1, chip, i(ModRegistries.MODULO_RAM, 1), i(ModRegistries.FIOS, 2), cap));
+            else if (mt == 2) out.add(r(qh, 1, chip, i(ModRegistries.MODULO_RAM, 2), i(ModRegistries.FIOS, 3), melh2, cap));
+            else out.add(r(qh, 1, i(ModRegistries.CHIP, 2), i(ModRegistries.MODULO_RAM, 3), i(ModRegistries.NUCLEO_COMP, 1), alta3, cap));
+        }
+        // Cyberdeck: Upgrade de RAM e Realocador de RAM (Cortex Frontal)
+        out.add(r(ModRegistries.RAM_UPGRADE.get(0).get(), 1, i(ModRegistries.CHIP, 1), i(ModRegistries.MODULO_RAM, 3), i(ModRegistries.FIOS, 3), cap, melh2));
+        out.add(r(ModRegistries.RAM_REALOC.get(0).get(), 1, i(ModRegistries.CHIP, 2), i(ModRegistries.MODULO_RAM, 4), i(ModRegistries.BOBINA, 1), cap, i(ModRegistries.COMP_MELHORADO, 3)));
+        // Tendoes de Jenkins (pernas): exclusivo com as Pernas Ciberneticas
+        out.add(r(ModRegistries.TENDOES.get(0).get(), 1, i(ModRegistries.CHIP, 1), i(ModRegistries.FIOS, 4), i(ModRegistries.MODULO_RAM, 1), cap, melh2, i(ModRegistries.MUSCULO, 2)));
+        out.add(r(ModRegistries.TENDOES.get(1).get(), 1, i(ModRegistries.TENDOES.get(0).get(), 1), i(ModRegistries.MODULO_RAM, 2), melh3, cap, chip, i(ModRegistries.MUSCULO, 2)));
+        out.add(r(ModRegistries.TENDOES.get(2).get(), 1, i(ModRegistries.TENDOES.get(1).get(), 1), i(ModRegistries.NUCLEO_COMP, 1), alta3, cap, chip, i(ModRegistries.MUSCULO, 2)));
+        // Carregador por inducao (corpo)
+        out.add(r(ModRegistries.INDUCAO.get(0).get(), 1, i(ModRegistries.CARREGADOR, 1), i(ModRegistries.BOBINA, 1), cap, melh2, chip));
+        out.add(r(ModRegistries.INDUCAO.get(1).get(), 1, i(ModRegistries.INDUCAO.get(0).get(), 1), i(ModRegistries.CARREGADOR_2, 1), melh3, cap, chip));
+        out.add(r(ModRegistries.INDUCAO.get(2).get(), 1, i(ModRegistries.INDUCAO.get(1).get(), 1), i(ModRegistries.CARREGADOR_3, 1), alta3, cap, chip));
         // Canhao de Braco (um por braco; faca duas para os dois)
         out.add(r(ModRegistries.CANHOES.get(0).get(), 1, i(Items.DISPENSER, 1), i(ModRegistries.CHAPA_ACO, 6), i(Items.TNT, 2), servo, i(ModRegistries.CONTATOR, 1), cap, melh3, chip));
         out.add(r(ModRegistries.CANHOES.get(1).get(), 1, i(ModRegistries.CANHOES.get(0).get(), 1), alta3, i(ModRegistries.LIGA, 3), servo, i(Items.TNT, 2)));

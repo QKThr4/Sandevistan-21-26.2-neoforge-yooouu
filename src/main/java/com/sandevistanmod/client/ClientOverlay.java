@@ -81,8 +81,8 @@ public final class ClientOverlay {
         if (!d.hasAny() && d.psy <= 0f && d.ins <= 0f && d.batCap() == 0) return;
         int sw = gg.guiWidth();
         int sh = gg.guiHeight();
-        int mh = ClientLayout.scaled((d.implanted ? ClientLayout.MIND_H : ClientLayout.MIND_H - 12) + (d.batCap() > 0 ? 6 : 0)
-                + (d.implanted && !d.isReflex() ? 8 : 0));
+        int mh = ClientLayout.scaled((d.implanted ? ClientLayout.MIND_H : ClientLayout.MIND_H - 12) + (d.batCap() > 0 ? 14 : 0)
+                + (d.implanted && !d.isReflex() ? 8 : 0) + (d.implanted ? 4 : 0));
         int[] mp = ClientLayout.mindPos(sw, sh, mh);
         block(gg, mp, () -> drawMind(gg, mc.font, d));
         int[] last = mp;
@@ -110,11 +110,21 @@ public final class ClientOverlay {
     }
 
     private static void drawMind(GuiGraphicsExtractor gg, Font f, SandevistanData d) {
-        int y = 0;
+        // com bateria, o gasto de energia (FE/s) fica numa linha pequena EM CIMA do titulo do Sandevistan
+        int top = d.batCap() > 0 ? 8 : 0;
+        if (top > 0 && d.useShown > 0) {
+            String u = "-" + d.useShown + " FE/s  (" + String.format(java.util.Locale.ROOT, "%.1f", d.useShown / 20f) + "/t)";
+            gg.pose().pushMatrix();
+            gg.pose().scale(0.7f, 0.7f);
+            gg.text(f, u, 0, 0, 0xFF66DDFF, true);
+            gg.pose().popMatrix();
+        }
+        int y = top;
         if (d.implanted) {
             int col = 0xFF000000 | d.variant().ghost;
             Component state;
-            if (d.isReflex()) state = Tx.t(d.reflex ? "hud.sand.reflex" : d.heated() ? "hud.sand.cool" : "hud.sand.ready");
+            if (d.isReflex() && d.reflexOff) state = Tx.t("hud.sand.reflexoff");
+            else if (d.isReflex()) state = Tx.t(d.reflex ? "hud.sand.reflex" : d.heated() ? "hud.sand.cool" : "hud.sand.ready");
             else if (d.ovh) state = Tx.t("hud.sand.overheated");
             else state = d.active ? Tx.t("hud.on", time(d.secondsLeft())) : Tx.t("hud.off");
             MutableComponent title = Component.literal("[")
@@ -123,8 +133,11 @@ public final class ClientOverlay {
                     .append(Tx.t("hud.vname." + d.variant))
                     .append(Component.literal(": "))
                     .append(state);
-            gg.text(f, title, 0, 0, d.heated() ? 0xFFFF5533 : (d.active ? col : 0xFFAAAAAA));
-            y = 12;
+            gg.text(f, title, 0, top, d.heated() ? 0xFFFF5533 : (d.active ? col : 0xFFAAAAAA));
+            y = top + 12;
+            // overuse: barra fina vermelha colada em cima da barra do Sandevistan
+            bar(gg, 0, y, 110, 2, d.overuse / 100f, d.overuse >= 80f ? 0xFFFF2222 : 0xFFCC2222);
+            y += 4;
             if (!d.isReflex()) {
                 bar(gg, 0, y, 110, 5, d.sand, d.ovh ? 0xFFFF4422 : col);
                 y += 8;
@@ -132,14 +145,6 @@ public final class ClientOverlay {
         }
         if (d.batCap() > 0) {
             bar(gg, 0, y, 110, 4, d.energyNow() / (float) d.batCap(), 0xFF33CCFF);
-            if (d.useShown > 0) {
-                String u = "-" + d.useShown + " FE/s  (" + String.format(java.util.Locale.ROOT, "%.1f", d.useShown / 20f) + "/t)";
-                gg.pose().pushMatrix();
-                gg.pose().translate((float) (113f), (float) (-1f));
-                gg.pose().scale((float) (0.6f), (float) (0.6f));
-                gg.text(f, u, 0, 0, 0xFF66DDFF, true);
-                gg.pose().popMatrix();
-            }
             y += 6;
         }
         bar(gg, 0, y, 110, 7, d.mind / SandevistanData.MAX_MIND, mindColor(d.mind));

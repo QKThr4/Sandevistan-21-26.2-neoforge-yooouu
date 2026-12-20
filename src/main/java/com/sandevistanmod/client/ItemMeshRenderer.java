@@ -24,15 +24,21 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = SandevistanMod.MODID, value = Dist.CLIENT)
 public final class ItemMeshRenderer implements SpecialModelRenderer<Void> {
-    private final boolean jet;
+    private final String mesh;
 
-    private ItemMeshRenderer(boolean jet) {
-        this.jet = jet;
+    private ItemMeshRenderer(String mesh) {
+        this.mesh = mesh;
     }
 
     @Override
     public void submit(@Nullable Void arg, PoseStack ps, SubmitNodeCollector collector, int light,
                        int overlay, boolean foil, int outline) {
+        if (mesh.startsWith("sandevistan_item")) {
+            // Sandevistan: malha gerada do .bbmodel original (cubos com a rotacao exata), ja em espaco [0,1] do item
+            MeshModel.get(mesh).render(ps, collector, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT);
+            return;
+        }
+        boolean jet = mesh.startsWith("jetpack");
         ps.pushPose();
         // o item chega com a origem no canto do cubo [0,1]: centraliza, e vira o modelo (no corpo o eixo y aponta para baixo)
         ps.translate(0.5f, 0.5f, 0.5f);
@@ -65,7 +71,7 @@ public final class ItemMeshRenderer implements SpecialModelRenderer<Void> {
 
         @Override
         public @Nullable SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext ctx) {
-            return new ItemMeshRenderer(mesh.startsWith("jetpack"));
+            return new ItemMeshRenderer(mesh);
         }
 
         @Override
