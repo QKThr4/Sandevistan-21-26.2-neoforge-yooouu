@@ -16,6 +16,8 @@
     "sandevistan:minerio_litio",
     "sandevistan:minerio_titanio",
     "sandevistan:minerio_chumbo",
-    "sandevistan:minerio_bauxita"
+    "sandevistan:minerio_bauxita",
+    "sandevistan:carregador_baterias_2",
+    "sandevistan:carregador_baterias_3"
   ]
 }

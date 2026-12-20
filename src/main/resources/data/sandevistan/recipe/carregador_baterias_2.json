@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "SXS",
+    "IBI"
+  ],
+  "key": {
+    "I": "minecraft:gold_ingot",
+    "C": "sandevistan:capacitor",
+    "S": "sandevistan:motor_inducao",
+    "B": "sandevistan:bateria_energia",
+    "X": "sandevistan:carregador_baterias"
+  },
+  "result": {
+    "id": "sandevistan:carregador_baterias_2",
+    "count": 1
+  }
+}
