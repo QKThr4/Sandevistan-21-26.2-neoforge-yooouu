@@ -385,7 +385,7 @@ public final class ModRegistries {
             p -> new BlockItem(CABO.get(), p.useBlockDescriptionPrefix()));
 
     private static DeferredItem<BlockItem> blockItem(String name, DeferredBlock<EnergyBlock> b) {
-        return ITEMS.registerItem(name, p -> new BlockItem(b.get(), p));
+        return ITEMS.registerItem(name, p -> new BlockItem(b.get(), p.useBlockDescriptionPrefix()));
     }
 
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<EnergyBlockEntity>> ENERGY_BE =
