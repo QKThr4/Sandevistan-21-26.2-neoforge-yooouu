@@ -152,7 +152,7 @@ public final class AbilityWheel {
         }
         Component name = l.get(sel).name();
         int w = l.size() * (s + 2) - 2;
-        gg.centeredText(font, name, pos[0] + w / 2, pos[1] - 11, 0xFFFFFFFF);
+        gg.centeredText(font, name, pos[0] + w / 2, pos[1] - (com.sandevistanmod.client.ClientData.DATA.extTier(com.sandevistanmod.data.SandevistanData.EXT_DECK) != 0 ? 44 : 11), 0xFFFFFFFF);
         var d = com.sandevistanmod.client.ClientData.DATA;
         if (d.extTier(com.sandevistanmod.data.SandevistanData.EXT_DECK) != 0) drawRam(gg, d, pos[0] + w / 2, pos[1] - 15, font);
     }
